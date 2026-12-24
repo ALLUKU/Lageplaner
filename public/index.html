@@ -19,6 +19,7 @@
 <div id="tr"><button id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="redo" aria-label="Wiederholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
 <div id="north" role="img" aria-label="Kompass"><svg viewBox="0 0 48 48"><g id="needle"><path d="M24 15l5 13h-10z" fill="#b3311d"/><path d="M24 41l5-13h-10z" fill="#8b8468"/><text x="24" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#23281c">N</text></g></svg></div></div>
 <div id="msg" role="status" hidden></div>
+<button id="upd" class="main" hidden>Neue Version da, jetzt laden</button>
 <div id="dock">
 <section class="sheet" id="obj" hidden><div class="cats" id="cats"></div><div class="g" id="cat"></div></section>
 <section class="sheet" id="lin" hidden><h2>Leitung oder Linie wählen, dann Punkte antippen</h2><div class="g" id="ltypes"></div></section>
@@ -34,7 +35,7 @@
  <div class="r"><label for="snap">Einrasten<select id="snap"><option value="0">aus</option><option value="0.25">0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></label><label for="date">Datum<input type="date" id="date"></label></div>
  <label for="hour">Uhrzeit <b id="hv"></b><input type="range" id="hour" min="0" max="23.75" step=".25"></label>
  <div id="inst" hidden><h2>App</h2><button id="install">Auf dem Gerät installieren</button></div>
- <h2>Genauigkeit</h2><p>Maße und Gerüst der Lanco-Zelte folgen den Angaben und Stücklisten des Herstellers, Seitenfenster und Sturmseile sind Zubehör. Die Maße des MAN M90 und seines Anhängers sind nach einem Foto geschätzt und lassen sich am Objekt ändern. Alle anderen Objekte haben übliche Richtmaße, miss dein eigenes Material nach. Das Gelände ist eben dargestellt. Gebäude ohne Höhenangabe in der Karte sind mit 7 m angesetzt, Bäume in Waldflächen und der Horizont sind Kulisse. Kartendaten: © OpenStreetMap-Mitwirkende.</p>
+ <h2>Genauigkeit</h2><p>Maße und Gerüst der Lanco-Zelte folgen den Angaben und Stücklisten des Herstellers, Seitenfenster und Sturmseile sind Zubehör. Die Maße des MAN M90 und seines Anhängers sind nach einem Foto geschätzt und lassen sich am Objekt ändern. Alle anderen Objekte haben übliche Richtmaße, miss dein eigenes Material nach. Das Gelände ist eben dargestellt. Gebäude ohne Höhenangabe in der Karte sind mit 7 m angesetzt, Bäume in Waldflächen und der Horizont sind Kulisse. Kartendaten: © OpenStreetMap-Mitwirkende.</p><p id="ver"></p>
 </section>
 <section class="sheet" id="selp" hidden><div class="r"><label for="sname" style="flex:3 1 160px"><span id="stype"></span><input id="sname" autocomplete="off" maxlength="40" placeholder="eigener Name"></label></div>
  <div class="r" id="srot"><button id="rl" aria-label="15 Grad nach links" style="flex:0 0 52px">−15°</button><label for="rot" style="flex:1 1 120px">Richtung <b id="rv"></b><input type="range" id="rot" min="0" max="355" step="5"></label><button id="rr" aria-label="15 Grad nach rechts" style="flex:0 0 52px">+15°</button></div>

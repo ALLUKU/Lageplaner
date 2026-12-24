@@ -148,5 +148,10 @@ start();
 /* ---------- App installieren, Offline-Betrieb ---------- */
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
 $('install').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('inst').hidden=true};
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Neue Fassung: direkt nach dem Start still neu laden, während der Arbeit nur einen Knopf zeigen. Der Entwurf ist immer gesichert. */
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const sw=navigator.serviceWorker,had=!!sw.controller,ask=()=>sw.controller?.postMessage('version');let used=false;addEventListener('pointerdown',()=>used=true,{once:true,capture:true});addEventListener('keydown',()=>used=true,{once:true,capture:true});
+ sw.addEventListener('message',e=>{if(e.data?.version)$('ver').textContent='Version '+e.data.version});ask();
+ sw.addEventListener('controllerchange',()=>{ask();if(!had)return;if(used)$('upd').hidden=false;else location.reload()});
+ sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const chk=()=>r.update().catch(()=>{});addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});setInterval(chk,9e5)}).catch(()=>{});
+ $('upd').onclick=()=>{finish();keep();location.reload()}}
 }

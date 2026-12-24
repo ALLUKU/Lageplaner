@@ -19,6 +19,8 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Versionsnummer eintragen
+        run: sed -i "s/__VERSION__/${GITHUB_SHA::7}/g" public/sw.js && ! grep -q __VERSION__ public/sw.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

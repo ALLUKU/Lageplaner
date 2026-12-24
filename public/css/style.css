@@ -24,7 +24,9 @@ h1{margin:0;font-size:20px;line-height:1.1;font-weight:700;overflow:hidden;text-
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:4;background:rgba(239,230,205,.98)}
 .sheet{padding:10px 12px 4px;max-height:44vh;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--line)}
 .sheet h2{font-size:17px;margin:10px 0 6px;line-height:1.2}.sheet h2:first-child{margin-top:0}.sheet p{margin:4px 0 8px;font-size:15px}
-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 8px max(10px,env(safe-area-inset-bottom))}nav button{padding:0 2px;font-size:14px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 8px 10px}
+@media(display-mode:standalone){nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+#upd{position:fixed;left:50%;top:calc(128px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;white-space:nowrap}nav button{padding:0 2px;font-size:14px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:8px}
 .g button{justify-content:space-between;text-align:left;gap:8px;padding:5px 11px}.g small{font-weight:500;font-size:13px;white-space:nowrap}
 .r{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}.r>*{flex:1 1 auto}.r label{flex:1 1 88px;font-size:14px}
