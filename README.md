@@ -48,6 +48,7 @@ Das Kürzel steht in gespeicherten Plänen und darf sich später nicht ändern.
 
 - Pläne liegen nur auf dem Gerät. Zum Weitergeben „Als Datei sichern“ und auf dem anderen Gerät „Aus Datei öffnen“ verwenden.
 - Beim Laden der Umgebung geht die Koordinate an overpass-api.de oder ersatzweise an api.openstreetmap.org. Sonst werden keine Daten übertragen.
+- Aufbauplan: Blatt 1 zeigt nur Zelte und Fahrzeuge. Reichen Leitungen oder Objekte weit hinaus, folgt ein Umgebungsblatt. Symbole für die Zeltblätter stehen in `pdf.js` unter `SYM`.
 - Maße und Gerüst der Lanco-Zelte folgen den Angaben und Stücklisten des Herstellers. Der MAN M90 und sein Anhänger sind nach einem Foto geschätzt. Alle anderen Objekte haben Richtmaße.
 - Das Gelände ist eben. Der Plan ersetzt keine Statik-, Brandschutz- oder Trinkwasserplanung.
 
