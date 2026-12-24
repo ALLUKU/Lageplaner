@@ -40,3 +40,5 @@ details summary{cursor:pointer;min-height:40px;padding-top:8px;font-weight:600}
 #scol button{padding:0 10px}
 /* Kopieren, Löschen und Fertig bleiben auch bei vielen Optionen sichtbar */
 .akt{position:sticky;bottom:-4px;margin:0 -12px;padding:8px 12px;background:var(--sand);border-top:1px solid var(--line)}
+#haut{position:fixed;z-index:3;right:calc(8px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:44px;padding:0}#haut svg{width:24px;height:24px}
+.r label.ck{display:flex;align-items:center;gap:8px;font-size:15px}.ck input{width:22px;min-height:22px;height:22px;accent-color:var(--moss)}
