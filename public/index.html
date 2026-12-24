@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lagerplaner 3D</title>
+<meta name="description" content="Zeltlager, Feldküchen und Veranstaltungen maßstäblich in 3D planen, auch offline.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#efe6cd">
+<meta name="apple-mobile-web-app-title" content="Lagerplaner">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://overpass-api.de https://api.openstreetmap.org; object-src 'none'; base-uri 'none'">
+</head>
+<body>
+<div id="view" tabindex="0" aria-label="3D-Ansicht des Plans"></div><div id="labs"></div>
+<header><h1 id="pname">Lagerplaner</h1><p id="pstat">wird geladen …</p></header>
+<div id="tr"><button id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="redo" aria-label="Wiederholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
+<div id="north" role="img" aria-label="Kompass"><svg viewBox="0 0 48 48"><g id="needle"><path d="M24 15l5 13h-10z" fill="#b3311d"/><path d="M24 41l5-13h-10z" fill="#8b8468"/><text x="24" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#23281c">N</text></g></svg></div></div>
+<div id="msg" role="status" hidden></div>
+<div id="dock">
+<section class="sheet" id="obj" hidden><div class="cats" id="cats"></div><div class="g" id="cat"></div></section>
+<section class="sheet" id="lin" hidden><h2>Leitung oder Linie wählen, dann Punkte antippen</h2><div class="g" id="ltypes"></div></section>
+<section class="sheet" id="draw" hidden><p><b id="dname"></b> <span id="dlen"></span><br>Tippe die Punkte nacheinander auf den Boden.</p><div class="r"><button id="dback">Punkt zurück</button><button id="dend" class="main">Fertig</button></div></section>
+<section class="sheet" id="mat" hidden><h2>Materialliste</h2><table><tbody id="mrows"></tbody></table><p id="mnote"></p><button id="mcopy">Liste kopieren</button></section>
+<section class="sheet" id="more" hidden>
+ <h2>Ort</h2><div class="r"><label for="coord" style="flex:1 1 200px">Koordinate (Breite, Länge)<input id="coord" inputmode="text" autocomplete="off" placeholder="50,9456, 6,9330"></label></div><button id="setloc" class="main">Ort setzen</button>
+ <p id="mapstat" style="margin-top:10px"></p>
+ <div class="r"><button id="getmap">Umgebung laden</button><button id="gps">Mein Standort</button></div>
+ <details><summary>Umgebung aus Datei laden</summary><ol><li><a id="osm" target="_blank" rel="noopener" href="#">Kartendatei für diesen Ort herunterladen</a> (OpenStreetMap, 600 × 600 m)</li><li>Datei hier laden: <input type="file" id="file" accept=".json,.osm,.xml,application/json,text/xml,application/xml" aria-label="Kartendatei laden"></li></ol></details>
+ <h2>Pläne</h2><div class="r"><label for="nm" style="flex:1 1 200px">Name des Plans<input id="nm" autocomplete="off" maxlength="60"></label></div><div class="r"><button id="save" class="main">Speichern</button><button id="copyp">Als Kopie speichern</button><button id="newp">Neuer leerer Plan</button></div><div class="r"><button id="exp">Als Datei sichern</button><button id="imp">Aus Datei öffnen</button><input type="file" id="impf" accept=".json,application/json" aria-label="Plandatei öffnen" hidden></div><div id="plist"></div>
+ <h2>Anzeige</h2><div class="r"><button data-o="skin">Zelthaut</button><button data-o="trees">Bäume</button><button data-o="labels">Namen</button><button data-o="grid">Raster</button></div>
+ <div class="r"><label for="snap">Einrasten<select id="snap"><option value="0">aus</option><option value="0.25">0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></label><label for="date">Datum<input type="date" id="date"></label></div>
+ <label for="hour">Uhrzeit <b id="hv"></b><input type="range" id="hour" min="0" max="23.75" step=".25"></label>
+ <div id="inst" hidden><h2>App</h2><button id="install">Auf dem Gerät installieren</button></div>
+ <h2>Genauigkeit</h2><p>Die Maße der Lanco-Zelte stammen vom Hersteller, die Abstände der Gerüstbögen und die Abspannung sind geschätzt. Alle anderen Objekte haben übliche Richtmaße, miss dein eigenes Material nach. Das Gelände ist eben dargestellt. Gebäude ohne Höhenangabe in der Karte sind mit 7 m angesetzt, Bäume in Waldflächen und der Horizont sind Kulisse. Kartendaten: © OpenStreetMap-Mitwirkende.</p>
+</section>
+<section class="sheet" id="selp" hidden><div class="r"><label for="sname" style="flex:3 1 160px"><span id="stype"></span><input id="sname" autocomplete="off" maxlength="40" placeholder="eigener Name"></label></div>
+ <div class="r" id="srot"><button id="rl" aria-label="15 Grad nach links" style="flex:0 0 52px">−15°</button><label for="rot" style="flex:1 1 120px">Richtung <b id="rv"></b><input type="range" id="rot" min="0" max="355" step="5"></label><button id="rr" aria-label="15 Grad nach rechts" style="flex:0 0 52px">+15°</button></div>
+ <div class="r" id="ssize"><label for="sw">Breite m<input type="number" id="sw" min=".2" max="100" step=".1" inputmode="decimal"></label><label for="sl">Länge m<input type="number" id="sl" min=".2" max="100" step=".1" inputmode="decimal"></label><label for="sh" id="shl">Höhe m<input type="number" id="sh" min=".1" max="30" step=".1" inputmode="decimal"></label></div>
+ <div class="r"><button id="sdoor">Eingang</button><button id="sin">Hineingehen</button><button id="scont">Weiterzeichnen</button><button id="sdup">Kopieren</button><button id="sdel" class="del">Löschen</button><button id="sok" class="main">Fertig</button></div></section>
+<nav><button data-s="obj">Objekte</button><button data-s="lin">Leitungen</button><button id="mode">Von oben</button><button data-s="mat">Material</button><button data-s="more">Ort &amp; Plan</button></nav>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="js/koeln.js"></script>
+<script src="js/osm.js"></script>
+<script src="js/store.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

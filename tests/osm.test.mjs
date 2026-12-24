@@ -1,0 +1,11 @@
+import test from'node:test';import assert from'node:assert/strict';
+await import('../public/js/osm.js');const{readCoord,parse,box,query}=globalThis.OSM;
+const la=48.35,lo=10.89,kx=111320*Math.cos(la*Math.PI/180);let n=0;
+const node=(x,z,tags)=>({type:'node',id:++n,lat:la-z/111195,lon:lo+x/kx,...(tags&&{tags})}),way=(nodes,tags)=>({type:'way',id:++n,nodes,tags});
+const run=E=>parse(JSON.stringify({elements:E}),la,lo),ring=(...p)=>{const N=p.map(q=>node(...q));return[N,[...N.map(q=>q.id),N[0].id]]};
+test('Koordinaten mit Komma, Punkt und aus Kartenlinks',()=>{assert.deepEqual(readCoord('50,9456183, 6,9330248'),[50.9456183,6.9330248]);assert.deepEqual(readCoord('50.9456 6.9330'),[50.9456,6.933]);assert.deepEqual(readCoord('https://maps.example/@-33.85,151.21,17z'),[-33.85,151.21]);assert.equal(readCoord('Köln'),null);assert.equal(readCoord('95,1, 6,9'),null)});
+test('Gebäude: Lage in Metern und Höhe aus Stockwerken',()=>{const[N,ids]=ring([10,20],[30,20],[30,40],[10,40]);const m=run([...N,way(ids,{building:'yes','building:levels':'3'})]);assert.equal(m.b.length,1);assert.equal(m.b[0][0],10.8);assert.deepEqual(m.b[0][1].slice(0,4),[10,20,30,20])});
+test('Tunnel und Straßen werden getrennt',()=>{const a=node(-50,0),b=node(50,0);const m=run([a,b,way([a.id,b.id],{railway:'subway',tunnel:'yes'}),way([a.id,b.id],{highway:'residential'}),way([a.id,b.id],{highway:'footway',tunnel:'yes'})]);assert.deepEqual(m.r.map(r=>r[1]),['tunnel','road'])});
+test('Mehrteilige Flächen werden zusammengesetzt',()=>{const[N]=ring([0,0],[40,0],[40,40],[0,40]),i=N.map(q=>q.id),a=way([i[0],i[1],i[2]],{}),b=way([i[0],i[3],i[2]],{});const m=run([...N,a,b,{type:'relation',id:++n,tags:{type:'multipolygon',natural:'water'},members:[a,b].map(w=>({type:'way',ref:w.id,role:'outer'}))}]);assert.equal(m.a.length,1);assert.equal(m.a[0][0],'water');assert.equal(m.a[0][1].length,10)});
+test('Falscher Ort und leere Daten werden abgelehnt',()=>{assert.throws(()=>run([node(5000,0)]),/ort/);assert.throws(()=>run([]),/leer/)});
+test('Abfragebereich umfasst 600 Meter',()=>{const[s,w,no,e]=box(la,lo).map(Number);assert.ok(Math.abs((no-s)*111195-600)<3);assert.ok(Math.abs((e-w)*kx-600)<3);assert.match(query(la,lo),/node\[natural=tree\]/)});

@@ -1,0 +1,151 @@
+/* Bedienung: Plan, Platzieren, Leitungen, Umgebung, Speichern. Braucht scene.js (W3), osm.js (OSM), store.js (Store), koeln.js (KOELN). */
+{
+const $=i=>document.getElementById(i),W=window.W3,{T,cam,ctl,view,byT,LT}=W;
+const nf=(v,d=1)=>v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),clone=o=>JSON.parse(JSON.stringify(o)),n2=v=>Math.round(v*100)/100;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}}};
+const blank=()=>({id:null,name:'Neuer Plan',lat:50.9456183,lon:6.9330248,items:[],lines:[],date:'2026-06-21',hour:14,map:0});
+const I=(t,x,z,r=140,o={})=>{const c=byT[t];return{id:uid(),t,x,z,r,w:c.w,l:c.l,h:c.h,...o}};
+const demo=()=>({...blank(),name:'Beispielplan',items:[I('platte',0,0,115,{w:5,l:5}),I('sg300',0,0,115),I('tisch',-.9,-1.9,115),I('kocher',.6,-1.6,115),I('kocher',1.1,-.7,115),I('spuele',-1.9,.9,115),I('ibc',-5.2,2.6,115),I('ibcab',-6.4,-1.4,115),I('zapf',-2.2,6.2,160),I('mensch',5.2,3.4,150)],lines:[{id:uid(),t:'trink',p:[-5.2,3.3,-3.6,5.4,-2.2,6]},{id:uid(),t:'trink',p:[-4.7,2.2,-2.4,1.4]},{id:uid(),t:'abw',p:[-2.6,.6,-4.6,-.6,-5.8,-1.2]}]});
+let P=demo(),map=null,sel=null,mode='3d',sheet=null,draw=null,hist=[],fut=[],saved=true,far=20;
+const opt={skin:true,trees:true,labels:false,grid:false,snap:.25},meshes=new Map(),lines=new Map();
+const say=(t,ms=3600)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').hidden=true,ms)};
+
+/* ---------- Darstellung ---------- */
+const snap=v=>opt.snap?Math.round(v/opt.snap)*opt.snap:n2(v);
+const drawItem=i=>{const o=meshes.get(i.id);if(o)W.kill(o);meshes.delete(i.id);const m=W.makeItem(i);if(m){meshes.set(i.id,m);m.traverse(c=>{if(c.name==='skin')c.visible=opt.skin})}};
+const drawLine=l=>{const o=lines.get(l.id);if(o)W.dispose(o);lines.set(l.id,W.makeLine(l,mode==='plan'))};
+const light=()=>{const n=P.items.length||1,cx=P.items.reduce((s,i)=>s+i.x,0)/n,cz=P.items.reduce((s,i)=>s+i.z,0)/n;const[y,m,d]=P.date.split('-').map(Number),h=Math.floor(P.hour);W.setSun(new Date(y,m-1,d,h,Math.round((P.hour-h)*60)).getTime(),P.lat,P.lon,cx,cz);$('hv').textContent=h+':'+String(Math.round((P.hour-h)*60)).padStart(2,'0')+' Uhr'};
+const redraw=()=>{for(const o of meshes.values())W.kill(o);for(const o of lines.values())W.dispose(o);meshes.clear();lines.clear();P.items.forEach(drawItem);P.lines.forEach(drawLine);settle()};
+const settle=()=>{W.mow(P.items);light();mark();if(sheet==='mat')matList()};
+const find=()=>sel&&(P.items.find(i=>i.id===sel)||P.lines.find(l=>l.id===sel)),isLine=o=>!!(o&&o.p);
+const mark=()=>{far=cam.position.distanceTo(ctl.target);const o=draw||find();W.outline(o&&!isLine(o)?o:null,far);W.handles(isLine(o)?o.p:null,far)};
+const kOff=()=>[(KOELN.lon-P.lon)*111320*Math.cos(P.lat*Math.PI/180),(P.lat-KOELN.lat)*111195],builtin=()=>Math.hypot(...kOff())<250;
+const env=()=>{const K=window.KOELN,[dx,dz]=kOff(),near=builtin();
+ if(map)W.buildEnv(map);else if(near)W.buildEnv(K,[dx,dz]);else W.buildEnv(null);if(!opt.trees)W.showTrees(false);
+ $('mapstat').textContent=map?'Umgebung: aus OpenStreetMap geladen, auch offline verfügbar.':near?'Umgebung: Innerer Grüngürtel in Köln, eingebaut.':'Umgebung: noch leer, du siehst eine freie Wiese.';
+ $('osm').href=OSM.fileUrl(P.lat,P.lon);$('coord').value=P.lat.toFixed(6).replace('.',',')+', '+P.lon.toFixed(6).replace('.',',')};
+const head=()=>{$('pname').textContent=P.name;$('pstat').textContent=saved&&P.id?'gespeichert':P.id?'ungespeicherte Änderungen':'noch nicht gespeichert';if(document.activeElement!==$('nm'))$('nm').value=P.name;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length};
+
+/* ---------- Änderungen, Rückgängig ---------- */
+const state=()=>JSON.stringify({items:P.items,lines:P.lines});let last=state();
+const keep=()=>{ls.set('lager.draft',JSON.stringify(P));ls.set('lager.saved',saved?'1':null);head()};
+const done=()=>{const s=state();if(s!==last){hist.push(last);if(hist.length>60)hist.shift();fut=[];last=s;saved=false}keep()};
+const jump=(a,b)=>{if(!a.length)return;b.push(last);last=a.pop();Object.assign(P,JSON.parse(last));saved=false;draw=null;pick(null);redraw();keep()};
+$('undo').onclick=()=>jump(hist,fut);$('redo').onclick=()=>jump(fut,hist);
+
+/* ---------- Tafeln ---------- */
+const open=s=>{sheet=s;for(const q of['obj','lin','draw','mat','more','selp'])$(q).hidden=q!==s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));if(s==='mat')matList();if(s==='more')listPlans();size()};
+document.querySelector('nav').onclick=e=>{const s=e.target.dataset.s;if(!s)return;finish();if(sel)pick(null,true);open(sheet===s?null:s)};
+let cat='Zelte';const cats=[...new Set(W.C.map(c=>c.cat))];
+const showCat=()=>{$('cats').replaceChildren(...cats.map(c=>{const b=el('button','',c);b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;showCat()};return b}));$('cat').replaceChildren(...W.C.filter(c=>c.cat===cat).map(c=>{const b=el('button');b.append(el('span','',c.name),el('small','',nf(c.w)+' × '+nf(c.l)));b.onclick=()=>add(c.t);return b}))};showCat();
+$('ltypes').replaceChildren(...Object.entries(LT).map(([t,q])=>{const b=el('button'),d=el('span','dot');d.style.background='#'+q.c.toString(16).padStart(6,'0');b.append(el('span','',q.name),d);b.onclick=()=>begin(t);return b}));
+const matRows=()=>{const m=new Map(),out=[];for(const i of P.items){if(i.t==='mensch')continue;const c=byT[i.t];if(!c)continue;const own=c.size&&i.t!=='platte',k=i.t+(own?[i.w,i.l]:'')+(i.t==='box'||i.t==='flaeche'?i.n||'':'');const q=m.get(k)||{n:0,a:0,name:(i.t==='box'||i.t==='flaeche')&&i.n?i.n:c.name,c,i,own};q.n++;q.a+=Math.round(i.w)*Math.round(i.l);m.set(k,q)}
+ for(const q of m.values())out.push([q.name+(q.own?` (${nf(q.i.w)} × ${nf(q.i.l)} m)`:''),(q.i.t==='platte'?q.a:q.n)+' Stück']);
+ for(const[t,q]of Object.entries(LT)){const L=P.lines.filter(l=>l.t===t);if(!L.length||t==='mass')continue;const s=L.reduce((a,l)=>a+W.len(l.p),0);out.push([q.name,nf(s)+' m']);if(t==='zaun'){let n=0;for(const l of L)for(let i=2;i<l.p.length;i+=2)n+=Math.ceil(Math.hypot(l.p[i]-l.p[i-2],l.p[i+1]-l.p[i-1])/3.5-.02);out.push(['Bauzaunfelder à 3,5 m',n+' Stück'])}}return out};
+const matList=()=>{const r=matRows();$('mrows').replaceChildren(...r.map(([a,b])=>{const t=el('tr');t.append(el('td','',a),el('td','',b));return t}));const T0=P.items.filter(i=>byT[i.t]?.tent),kg=T0.reduce((s,i)=>s+(byT[i.t].kg||0),0),no=T0.filter(i=>!byT[i.t].kg).length;$('mnote').textContent=r.length?(T0.length?`Zeltfläche ${nf(T0.reduce((s,i)=>s+i.w*i.l,0))} m²`+(kg?`, Zeltgewicht laut Hersteller ${kg} kg`+(no?` (ohne ${no} SG 40, Gewicht nicht hinterlegt)`:''):'')+'. ':'')+'Leitungen sind ohne Reserve gerechnet.':'Noch nichts platziert.';$('mcopy').hidden=!r.length};
+$('mcopy').onclick=async()=>{try{await navigator.clipboard.writeText(P.name+'\n'+matRows().map(r=>r[1]+'\t'+r[0]).join('\n'));say('Liste kopiert')}catch(e){say('Kopieren wurde nicht erlaubt')}};
+
+/* ---------- Kamera ---------- */
+let fly=null;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const go=(a,b,f,now)=>{if(now||calm){cam.position.copy(a);ctl.target.copy(b);cam.fov=f;cam.updateProjectionMatrix();fly=null;ctl.update();mark()}else fly={t:0,a:cam.position.clone(),b:ctl.target.clone(),f:cam.fov,A:a,B:b,F:f};W.touch()};
+const extent=()=>{const xs=[],zs=[];P.items.forEach(i=>{const r=Math.max(i.w,i.l)/2+1;xs.push(i.x-r,i.x+r);zs.push(i.z-r,i.z+r)});P.lines.forEach(l=>l.p.forEach((v,i)=>(i%2?zs:xs).push(v)));if(!xs.length)return[0,0,14];const a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...zs),d=Math.max(...zs);return[(a+b)/2,(c+d)/2,Math.max(10,b-a,d-c)]};
+const setMode=(m,now)=>{mode=m;const p=m==='plan',[x,z,s]=extent(),asp=innerWidth/innerHeight;ctl.enableRotate=!p;ctl.mouseButtons.LEFT=p?T.MOUSE.PAN:T.MOUSE.ROTATE;ctl.touches.ONE=p?T.TOUCH.PAN:T.TOUCH.ROTATE;$('mode').textContent=p?'In 3D':'Von oben';W.grid.visible=p||opt.grid;P.lines.forEach(drawLine);
+ if(p)go(new T.Vector3(x,s*1.35/Math.min(1,asp*1.25),z+.02),new T.Vector3(x,0,z),48,now);else{const d=s*(asp<.85?1.5:.95)+2;go(new T.Vector3(x+d*.42,d*.24+1.2,z+d*.9),new T.Vector3(x,1.2,z),asp<.85?58:50,now)}W.shadow()};
+$('mode').onclick=()=>setMode(mode==='plan'?'3d':'plan');
+const size=()=>{const w=innerWidth,h=innerHeight,b=w>=900?0:$('dock').offsetHeight;cam.aspect=w/h;W.ren.setSize(w,h);cam.setViewOffset(w,h,0,b*.45,w,h);cam.updateProjectionMatrix();W.touch()};addEventListener('resize',size);
+const ray=new T.Raycaster(),pl=new T.Plane(new T.Vector3(0,1,0),0),nd=new T.Vector2(),V=new T.Vector3();
+const aim=(x,y)=>{nd.set(x/innerWidth*2-1,1-y/innerHeight*2);cam.updateMatrixWorld();ray.setFromCamera(nd,cam)},floor=(x,y)=>{aim(x,y);const p=ray.ray.intersectPlane(pl,new T.Vector3());return p&&p.distanceTo(cam.position)<400?p:null};
+const pxm=p=>{const d=p.distanceTo(cam.position);return 2*d*Math.tan(cam.fov*Math.PI/360)/innerHeight};
+
+/* ---------- Auswählen und Platzieren ---------- */
+const pick=(id,quiet)=>{sel=id;const o=find();mark();if(!o){sel=null;if(sheet==='selp'&&!quiet)open(null);return}
+ const L=isLine(o),c=L?LT[o.t]:byT[o.t];$('stype').textContent=c.name+(L?', '+nf(W.len(o.p),2)+' m':'');$('sname').value=o.n||'';$('srot').hidden=L;$('ssize').hidden=L||!c.size;$('shl').hidden=!c.high;$('sdoor').hidden=$('sin').hidden=L||!c.tent;$('scont').hidden=!L;$('sdup').hidden=L;if(!L){$('rot').value=o.r;rotTxt(o);$('sw').value=o.w;$('sl').value=o.l;$('sh').value=o.h;$('sdoor').textContent=o.open===false?'Eingang öffnen':'Eingang schließen'}open('selp')};
+const rotTxt=o=>$('rv').textContent=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'][Math.round(o.r/45)%8]+' '+o.r+'°';
+const add=t=>{const b=innerWidth>=900?0:$('dock').offsetHeight;let p=floor(innerWidth/2,(innerHeight-b)*.55);if(!p||Math.hypot(p.x-ctl.target.x,p.z-ctl.target.z)>60)p=ctl.target;const i=I(t,snap(p.x),snap(p.z),[...P.items].reverse().find(q=>byT[q.t]?.tent)?.r??180);
+ for(let k=0;k<30&&P.items.some(q=>q.t===t&&Math.hypot(q.x-i.x,q.z-i.z)<.3);k++)i.x=n2(i.x+i.w+.2);P.items.push(i);drawItem(i);settle();done();pick(i.id);say('Zum Verschieben am Objekt ziehen')};
+const turn=(o,r)=>{o.r=((r%360)+360)%360;W.pose(meshes.get(o.id));$('rot').value=o.r;rotTxt(o);mark();W.shadow()};
+$('rot').oninput=e=>turn(find(),+e.target.value);$('rot').onchange=()=>{settle();done()};$('rl').onclick=()=>{turn(find(),find().r-15);settle();done()};$('rr').onclick=()=>{turn(find(),find().r+15);settle();done()};
+for(const[id,k]of[['sw','w'],['sl','l'],['sh','h']])$(id).onchange=e=>{const o=find(),v=parseFloat(String(e.target.value).replace(',','.'));if(!o||!(v>=.1&&v<=100)){e.target.value=o?.[k]??'';return}o[k]=n2(v);drawItem(o);settle();done()};
+$('sname').oninput=e=>{const o=find();if(o){o.n=e.target.value;W.touch()}};$('sname').onchange=done;
+$('sdoor').onclick=()=>{const o=find();o.open=o.open===false;drawItem(o);settle();done();pick(o.id)};
+$('sin').onclick=()=>{const o=find(),v=(z,y)=>new T.Vector3(0,y,z).applyAxisAngle(new T.Vector3(0,1,0),(180-o.r)*Math.PI/180).add(new T.Vector3(o.x,0,o.z));if(mode==='plan')setMode('3d',true);pick(null);go(v(-o.l/2+.6,1.62),v(-o.l/2+.8,1.6),72)};
+const remove=()=>{const o=find();if(!o)return;if(isLine(o)){P.lines=P.lines.filter(l=>l!==o);W.dispose(lines.get(o.id));lines.delete(o.id)}else{P.items=P.items.filter(i=>i!==o);W.kill(meshes.get(o.id));meshes.delete(o.id)}pick(null);open(null);settle();done()};
+$('sdel').onclick=remove;$('sok').onclick=()=>{pick(null);open(null)};
+$('sdup').onclick=()=>{const o=find(),c={...clone(o),id:uid()},a=(180-o.r)*Math.PI/180,d=o.w+(byT[o.t].tent?1:.1);c.x=n2(o.x+Math.cos(a)*d);c.z=n2(o.z-Math.sin(a)*d);P.items.push(c);drawItem(c);settle();done();pick(c.id)};
+
+/* ---------- Linien zeichnen ---------- */
+const begin=(t,ln)=>{sel=null;draw=ln||{id:uid(),t,p:[]};$('dname').textContent=LT[draw.t].name;dl();mark();open('draw')};
+const dl=()=>{$('dlen').textContent=draw.p.length>2?nf(W.len(draw.p),2)+' m':'';$('dback').disabled=!draw.p.length};
+const point=p=>{draw.p.push(n2(snap(p.x)),n2(snap(p.z)));drawLine(draw);dl();mark();W.shadow()};
+const finish=()=>{if(!draw)return;const d=draw;draw=null;P.lines=P.lines.filter(l=>l.id!==d.id);if(d.p.length>=4)P.lines.push(d);else{const o=lines.get(d.id);if(o)W.dispose(o);lines.delete(d.id)}mark();settle();done()};
+$('dback').onclick=()=>{draw.p.splice(-2);drawLine(draw);dl();mark()};$('dend').onclick=()=>{finish();open(null)};$('scont').onclick=()=>begin(null,find());
+
+/* ---------- Finger und Maus ---------- */
+const hit=(x,y)=>{aim(x,y);const f=ray.intersectObjects([...meshes.values()].map(m=>m.userData.hit),false).map(h=>h.object.parent.userData.it);const g=floor(x,y);if(g){const m=pxm(g);let b=null,bd=14*m;for(const l of P.lines)for(let i=2;i<l.p.length;i+=2){const u=l.p[i]-l.p[i-2],v=l.p[i+1]-l.p[i-1],t=Math.max(0,Math.min(1,((g.x-l.p[i-2])*u+(g.z-l.p[i-1])*v)/(u*u+v*v||1))),d=Math.hypot(g.x-l.p[i-2]-t*u,g.z-l.p[i-1]-t*v)-(l.t==='weg'?1.75:0);if(d<bd){bd=d;b=l}}if(b&&!f.some(i=>i.w*i.l<2)&&!(b.t==='weg'&&f.length))return b}return f.sort((a,b)=>a.w*a.l-b.w*b.l)[0]||null};
+let dn=null,drag=null,np=0;
+view.addEventListener('pointerdown',e=>{np=e.isPrimary?1:np+1;if(np>1){dn=null;if(drag)return;return}dn={x:e.clientX,y:e.clientY,t:performance.now()};fly=null;const o=draw||find();if(!o||e.button)return;
+ const g=floor(e.clientX,e.clientY);if(isLine(o)){if(!g)return;const m=pxm(g);let b=-1,bd=24*m;for(let i=0;i<o.p.length;i+=2){const d=Math.hypot(g.x-o.p[i],g.z-o.p[i+1]);if(d<bd){bd=d;b=i}}if(b>=0)drag={o,i:b}}
+ else{aim(e.clientX,e.clientY);const s=o.w*o.l<1&&g&&Math.hypot(g.x-o.x,g.z-o.z)<26*pxm(g);if(g&&(s||ray.intersectObject(meshes.get(o.id).userData.hit,false).length))drag={o,dx:o.x-g.x,dz:o.z-g.z}}
+ if(drag){ctl.enabled=false;drag.id=e.pointerId;try{view.setPointerCapture(e.pointerId)}catch(_){}}},true);
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!dn)return;if(!drag.on&&Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<6)return;drag.on=1;const g=floor(e.clientX,e.clientY);if(!g)return;const o=drag.o;if(drag.i!==undefined){o.p[drag.i]=n2(snap(g.x));o.p[drag.i+1]=n2(snap(g.z));drawLine(o);if(draw)dl();else $('stype').textContent=LT[o.t].name+', '+nf(W.len(o.p),2)+' m'}else{o.x=n2(snap(g.x+drag.dx));o.z=n2(snap(g.z+drag.dz));W.pose(meshes.get(o.id))}mark();W.shadow()});
+const up=e=>{np=Math.max(0,np-1);const d=drag,q=dn;drag=null;dn=null;ctl.enabled=true;if(d&&d.on){if(!draw){settle();done()}return}if(e.type==='pointercancel'||!q||Math.hypot(e.clientX-q.x,e.clientY-q.y)>8||performance.now()-q.t>600||!view.contains(e.target))return;
+ if(draw){if(d)return;const g=floor(e.clientX,e.clientY);if(g)point(g);return}const h=hit(e.clientX,e.clientY);if(h)pick(h.id);else{pick(null);if(sheet)open(null)}};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const c=e.ctrlKey||e.metaKey;if(c&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?jump(fut,hist):jump(hist,fut)}else if(e.key==='Delete'||e.key==='Backspace')remove();else if(e.key==='Escape'){finish();pick(null);open(null)}else if(e.key==='Enter'&&draw&&e.target===view){finish();open(null)}else if(e.key==='r'&&!c&&find()&&!isLine(find())){turn(find(),find().r+15);settle();done()}
+ else{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],o=find();if(m&&o&&!isLine(o)){e.preventDefault();const s=opt.snap||.1;o.x=n2(o.x+m[0]*s);o.z=n2(o.z+m[1]*s);W.pose(meshes.get(o.id));settle();done()}}});
+
+/* ---------- Ort und Karte ---------- */
+const setMap=m=>{map=m;P.map=1;saved=false;Store.setMap(map);env();settle();keep();say(`Umgebung geladen: ${map.b.length} Gebäude, ${map.r.length} Wege und Straßen, ${map.t.length} Einzelbäume`,6000)};
+const useMap=txt=>{try{setMap(OSM.parse(txt,P.lat,P.lon));return true}catch(e){say(e.message==='ort'?'Die Datei gehört nicht zu diesem Ort. Setze zuerst die Koordinate.':'Die Datei ließ sich nicht als Kartendatei lesen.',6000);return false}};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;say('Karte wird gelesen …',20000);await new Promise(r=>setTimeout(r,40));useMap(await f.text());e.target.value=''};
+let job=0;const getMap=async()=>{const n=++job,la=P.lat,lo=P.lon;$('getmap').disabled=true;say('Umgebung wird von OpenStreetMap geladen …',70000);try{const m=await OSM.fetchMap(la,lo);if(n===job&&P.lat===la&&P.lon===lo)setMap(m)}catch(e){if(n===job)say(e.message==='leer'||e.message==='ort'?'Für diesen Ort gibt es keine Kartendaten.':navigator.onLine?'Der Kartendienst antwortet nicht. Versuche es gleich noch einmal.':'Kein Internet. Der Plan funktioniert trotzdem, die Umgebung kannst du später laden.',6000)}if(n===job)$('getmap').disabled=false};
+$('getmap').onclick=getMap;
+const setLoc=(la,lo)=>{P.lat=la;P.lon=lo;map=null;P.map=0;Store.setMap(null);saved=false;env();settle();keep();if(builtin())say('Ort gesetzt');else getMap()};
+$('setloc').onclick=()=>{const c=OSM.readCoord($('coord').value);if(!c)return say('Bitte zwei Zahlen eingeben, zum Beispiel 50,9456183, 6,9330248',5000);setLoc(...c)};
+$('gps').onclick=()=>{if(!navigator.geolocation)return say('Dieses Gerät gibt keinen Standort weiter.');say('Standort wird bestimmt …',20000);navigator.geolocation.getCurrentPosition(p=>{setLoc(p.coords.latitude,p.coords.longitude)},()=>say('Der Standort war nicht verfügbar oder nicht erlaubt.',5000),{enableHighAccuracy:true,timeout:15000})};
+
+/* ---------- Pläne speichern ---------- */
+const save=async copy=>{finish();P.name=$('nm').value.trim()||'Ohne Namen';if(copy&&P.id)P.name+=' (Kopie)';const id=copy||!P.id?uid():P.id;for(const b of['save','copyp'])$(b).disabled=true;$('pstat').textContent='speichert …';const before=JSON.stringify(P);
+ try{await Store.put({id,name:P.name,updated:Date.now(),plan:{...clone(P),id},map});saved=JSON.stringify(P)===before;P.id=id;navigator.storage?.persist?.();say('Plan auf diesem Gerät gespeichert')}catch(e){say(e?.name==='QuotaExceededError'?'Kein Speicherplatz mehr, lösche alte Pläne.':'Speichern hat nicht geklappt. Dein Stand bleibt hier als Entwurf erhalten.',6000)}
+ for(const b of['save','copyp'])$(b).disabled=false;$('nm').value=P.name;keep();listPlans()};
+$('save').onclick=()=>save(false);$('copyp').onclick=()=>save(true);$('nm').onchange=()=>{P.name=$('nm').value.trim()||'Ohne Namen';saved=false;keep()};
+/* Geladene Pläne können aus fremden Dateien stammen: nur bekannte Felder mit gültigen Zahlen übernehmen. */
+const num=(v,d,a=-1e4,b=1e4)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;
+const clean=p=>{const b=blank(),A=v=>Array.isArray(v)?v:[],nm=v=>typeof v==='string'&&v?{n:v.slice(0,40)}:{};return{id:typeof p.id==='string'?p.id:null,name:typeof p.name==='string'&&p.name?p.name.slice(0,60):b.name,lat:num(p.lat,b.lat,-85,85),lon:num(p.lon,b.lon,-180,180),hour:num(p.hour,b.hour,0,23.75),date:/^\d{4}-\d\d-\d\d$/.test(p.date)?p.date:b.date,map:p.map?1:0,
+ items:A(p.items).filter(i=>i&&Object.hasOwn(byT,i.t)).slice(0,2000).map(i=>{const c=byT[i.t];return{id:uid(),t:i.t,x:num(i.x,0),z:num(i.z,0),r:num(i.r,180,0,360),w:num(i.w,c.w,.1,100),l:num(i.l,c.l,.1,100),h:num(i.h,c.h,.02,100),...(i.open===false?{open:false}:{}),...nm(i.n)}}),
+ lines:A(p.lines).filter(l=>l&&Object.hasOwn(LT,l.t)&&A(l.p).length>=4&&l.p.length%2===0&&l.p.every(v=>typeof v==='number'&&isFinite(v))).slice(0,1000).map(l=>({id:uid(),t:l.t,p:l.p.slice(0,2000),...nm(l.n)}))}};
+const load=(p,m)=>{P=clean(p);map=m||null;draw=null;sel=null;hist=[];fut=[];last=state();$('date').value=P.date;$('hour').value=P.hour;env();redraw();setMode(mode,true);keep()};
+let armed='';const ask=(b,key,txt,fn)=>{if(armed===key){armed='';fn();return}armed=key;const o=b.textContent;b.textContent=txt;setTimeout(()=>{if(armed===key)armed='';b.textContent=o},3500)};
+const listPlans=async()=>{const box=$('plist');let L;try{L=await Store.list()}catch(e){box.replaceChildren(el('p','','Gespeicherte Pläne sind gerade nicht erreichbar.'));return}L.sort((a,b)=>b.updated-a.updated);box.replaceChildren(...(L.length?L.map(q=>{const r=el('div','r'),a=el('button','',q.name+(q.id===P.id?' (offen)':'')),d=el('button','del','Löschen');a.style.flex='1 1 60%';d.style.flex='0 0 auto';
+  const opn=async()=>{try{const o=await Store.get(q.id);if(!o)throw 0;load(o.plan,o.map);Store.setMap(o.map||null);saved=true;keep();open(null)}catch(e){say('Der Plan ließ sich nicht öffnen.')}};
+  a.onclick=()=>saved||!hist.length?opn():ask(a,'o'+q.id,'Änderungen verwerfen?',opn);d.onclick=()=>ask(d,'d'+q.id,'Wirklich?',async()=>{try{await Store.del(q.id);if(P.id===q.id){P.id=null;saved=false;keep()}}catch(e){say('Löschen hat nicht geklappt.')}listPlans()});r.append(a,d);return r}):[el('p','','Noch keine gespeicherten Pläne.')]))};
+$('newp').onclick=e=>{const f=()=>{load({...blank(),lat:P.lat,lon:P.lon,map:P.map},map);saved=false;keep();say('Leerer Plan am gleichen Ort')};saved||!hist.length?f():ask(e.target,'neu','Änderungen verwerfen?',f)};
+
+$('exp').onclick=()=>{finish();const a=el('a'),u=URL.createObjectURL(new Blob([JSON.stringify({format:'lagerplaner',version:1,plan:P,map})],{type:'application/json'}));a.href=u;a.download=(P.name.replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'Plan')+'.lagerplan.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+$('imp').onclick=e=>saved||!hist.length?$('impf').click():ask(e.target,'imp','Änderungen verwerfen?',()=>$('impf').click());
+$('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.format!=='lagerplaner'||!o.plan)throw 0;const m=Store.okMap(o.map);load({...o.plan,id:null},m);Store.setMap(m);saved=false;keep();say('Plan geöffnet. Speichere ihn, um ihn hier zu behalten.',5000)}catch(_){say('Das ist keine Lagerplaner-Datei.',5000)}};
+
+/* ---------- Anzeige-Schalter ---------- */
+const opts=()=>document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',opt[b.dataset.o]));
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;opt[o]=!opt[o];if(o==='skin')W.showSkin(opt.skin);if(o==='trees')W.showTrees(opt.trees);W.grid.visible=mode==='plan'||opt.grid;opts();W.touch()});opts();
+$('snap').value='0.25';$('snap').onchange=e=>opt.snap=+e.target.value;
+$('hour').oninput=e=>{P.hour=+e.target.value;light()};$('hour').onchange=()=>{saved=false;keep()};$('date').onchange=e=>{if(!e.target.value)return;P.date=e.target.value;saved=false;light();keep()};
+
+/* ---------- Zeichenschleife ---------- */
+const pool=[];
+const labels=()=>{const L=[],cur=draw||find();for(const i of P.items)if(i.id===sel||opt.labels||i.n)L.push([i.n||byT[i.t].name,i.x,i.h+.25,i.z]);const lb=l=>{if(l.p.length<4)return;const t=W.len(l.p);let s=0;for(let i=2;i<l.p.length;i+=2){const d=Math.hypot(l.p[i]-l.p[i-2],l.p[i+1]-l.p[i-1]);if(s+d>=t/2){const k=(t/2-s)/(d||1);L.push([(l.n?l.n+' ':'')+nf(t)+' m',l.p[i-2]+(l.p[i]-l.p[i-2])*k,.3,l.p[i-1]+(l.p[i+1]-l.p[i-1])*k]);break}s+=d}};for(const l of P.lines)if(mode==='plan'||opt.labels||l.t==='mass'||l===cur||l.n)if(l!==draw)lb(l);if(draw)lb(draw);
+ L.forEach(([t,x,y,z],i)=>{const e=pool[i]||(pool[i]=$('labs').appendChild(el('div','lab')));V.set(x,y,z).project(cam);const ok=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1;e.hidden=!ok;if(ok){if(e.textContent!==t)e.textContent=t;e.style.transform=`translate(${(V.x+1)/2*innerWidth}px,${(1-V.y)/2*innerHeight}px) translate(-50%,-50%)`}});for(let i=L.length;i<pool.length;i++)pool[i].hidden=true};
+const render=()=>{const cd=cam.position.distanceTo(ctl.target);W.cut.value=cd>4?cd*.9:0;W.ren.render(W.scene,cam);const u=V.set(0,1,0).applyQuaternion(cam.quaternion),ux=u.x,uz=u.z;cam.getWorldDirection(V);const p=Math.abs(V.y)>.8,a=p?Math.atan2(ux,-uz):Math.atan2(V.x,-V.z);$('needle').setAttribute('transform',`rotate(${-a*57.3} 24 24)`);labels()};
+ctl.addEventListener('change',W.touch);ctl.addEventListener('end',mark);
+let t0=0;const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(fly){fly.t=Math.min(1,fly.t+dt/.9);const s=fly.t*fly.t*(3-2*fly.t);cam.position.lerpVectors(fly.a,fly.A,s);ctl.target.lerpVectors(fly.b,fly.B,s);cam.fov=fly.f+(fly.F-fly.f)*s;cam.updateProjectionMatrix();if(fly.t===1){fly=null;mark()}W.touch()}ctl.update();if(cam.position.y<.3)cam.position.y=.3;if(W.isDirty())render();requestAnimationFrame(loop)};
+
+/* ---------- Start ---------- */
+const start=async()=>{let p=null,m=null;try{p=JSON.parse(ls.get('lager.draft'))}catch(e){}const was=ls.get('lager.saved')==='1';if(p?.map)m=await Store.getMap();size();load(p||demo(),m);saved=was&&!!P.id;keep();setMode('3d',true);render();requestAnimationFrame(loop)};
+start();
+
+/* ---------- App installieren, Offline-Betrieb ---------- */
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
+$('install').onclick=async()=>{if(!inst)return;inst.prompt();await inst.userChoice;inst=null;$('inst').hidden=true};
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
