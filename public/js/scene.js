@@ -114,7 +114,7 @@ const surf=(f,nu,nv,uv,m,p)=>{const P=[],Uv=[],I=[];for(let j=0;j<=nv;j++)for(le
 const netM=new T.MeshStandardMaterial({color:0x2b2822,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false}),barM=mat(0xe9e4d8,.8,{side:T.DoubleSide});
 const tentCache={};
 const tentParts=(W,L,E,F,n,win)=>{const key=[W,L,E,F,n,win].join();if(tentCache[key])return tentCache[key];
- const skin=new T.Group(),open=new T.Group(),shut=new T.Group(),fr=new T.Group(),guy=new T.Group(),hb=W/2,ht=hb-.325*E,bay=L/n,id=(u,v)=>[u,v],zf=z=>Math.abs(Math.sin((z+L/2)/bay*Math.PI));
+ const skin=new T.Group(),back=new T.Group(),open=new T.Group(),shut=new T.Group(),fr=new T.Group(),guy=new T.Group(),hb=W/2,ht=hb-.325*E,bay=L/n,id=(u,v)=>[u,v],zf=z=>Math.abs(Math.sin((z+L/2)/bay*Math.PI));
  /* Punkt auf der Seitenwand bzw. dem Dach, o = Abstand nach außen */
  const side=(q,z,y,o=0)=>[q*(hb-(hb-ht)*y/E-.028*zf(z)*Math.sin(Math.PI*Math.min(1,y/E))+o),y,z],sl=Math.hypot(ht,F-E),nx=(F-E)/sl,ny=ht/sl;
  const roof=(q,z,v,o=0)=>{const d=.03*zf(z)*Math.sin(v*Math.PI)-o;return[q*(ht*(1-v)-nx*d),E+(F-E)*v-ny*d,z]};
@@ -136,10 +136,10 @@ const tentParts=(W,L,E,F,n,win)=>{const key=[W,L,E,F,n,win].join();if(tentCache[
   surf((u,v)=>pt(u,v*BH,.008),24,2,id,greyM,g);surf((u,v)=>{const p=pt(u,0,.008);return[p[0]+q*(u===1?v*FL:0),.012+.03*(1-v)*(1-v),p[2]+v*FL]},24,3,id,greyM,g);
   if(o){const p=pt(0,.95,.05);tube([p[0],.93,p[2]-.05],[p[0]+q*.16,.97,p[2]-.02],.012,seamM,g,6)}}
  for(let i=0;i<9;i++)tube([-.045,.3+i*(top-.4)/8,L/2+.02],[.045,.3+i*(top-.4)/8,L/2+.02],.01,wd2,shut,6);
- /* Giebel hinten mit Fenster */
- {const p=new T.Shape([[-hb,0],[hb,0],[ht,E],[0,F],[-ht,E]].map(q=>new T.Vector2(...q))),h=new T.Path(),y=wy;h.moveTo(-.3,y);h.lineTo(.3,y);h.lineTo(.3,y+.4);h.lineTo(-.3,y+.4);p.holes.push(h);mesh(new T.ShapeGeometry(p),skinM,skin).position.z=-L/2;const w=mesh(new T.PlaneGeometry(.6,.4),netM,skin,false);w.position.set(0,y+.2,-L/2);
-  for(const[a,b,x,yy]of[[.6,.03,0,y+.2],[.03,.4,0,y+.2]])mesh(new T.BoxGeometry(a,b,.008),barM,skin).position.set(x,yy,-L/2-.006);for(const[a,b,x,yy]of[[.66,.03,0,y-.015],[.66,.03,0,y+.415],[.03,.4,-.315,y+.2],[.03,.4,.315,y+.2]])mesh(new T.BoxGeometry(a,b,.006),seamM,skin).position.set(x,yy,-L/2-.004);tube([-.36,y+.47,-L/2-.035],[.36,y+.47,-L/2-.035],.036,skinM,skin,10);
-  surf((u,v)=>[(u*2-1)*(hb-(hb-ht)*v*BH/E),v*BH,-L/2-.007],4,1,id,greyM,skin);surf((u,v)=>[(u*2-1)*(hb+v*FL),.012+.03*(1-v)*(1-v),-L/2-.007-v*FL],4,3,id,greyM,skin)}
+ /* Giebel hinten mit Fenster; mit Tür 2 tritt der gedrehte Vordergiebel an seine Stelle */
+ {const p=new T.Shape([[-hb,0],[hb,0],[ht,E],[0,F],[-ht,E]].map(q=>new T.Vector2(...q))),h=new T.Path(),y=wy;h.moveTo(-.3,y);h.lineTo(.3,y);h.lineTo(.3,y+.4);h.lineTo(-.3,y+.4);p.holes.push(h);mesh(new T.ShapeGeometry(p),skinM,back).position.z=-L/2;const w=mesh(new T.PlaneGeometry(.6,.4),netM,back,false);w.position.set(0,y+.2,-L/2);
+  for(const[a,b,x,yy]of[[.6,.03,0,y+.2],[.03,.4,0,y+.2]])mesh(new T.BoxGeometry(a,b,.008),barM,back).position.set(x,yy,-L/2-.006);for(const[a,b,x,yy]of[[.66,.03,0,y-.015],[.66,.03,0,y+.415],[.03,.4,-.315,y+.2],[.03,.4,.315,y+.2]])mesh(new T.BoxGeometry(a,b,.006),seamM,back).position.set(x,yy,-L/2-.004);tube([-.36,y+.47,-L/2-.035],[.36,y+.47,-L/2-.035],.036,skinM,back,10);
+  surf((u,v)=>[(u*2-1)*(hb-(hb-ht)*v*BH/E),v*BH,-L/2-.007],4,1,id,greyM,back);surf((u,v)=>[(u*2-1)*(hb+v*FL),.012+.03*(1-v)*(1-v),-L/2-.007-v*FL],4,3,id,greyM,back)}
  /* Gerüst */
  const R4=.02,ex=ht-.035,ey=E-.03,fy=F-.045,bx=hb-.05,ld=Math.hypot(bx-ex,ey),rl=Math.hypot(ex,fy-ey);
  for(let i=0;i<=n;i++){const z=-L/2+i*bay+(i===0?.04:i===n?-.04:0);for(const q of[-1,1]){tube([q*bx,0,z],[q*ex,ey,z],R4,alu,fr);tube([q*ex,ey,z],[0,fy,z],R4,alu,fr);cyl(fr,knot,.08,.08,.012,q*(bx-.02),.012,z,14);const a=.15/ld,b=.15/rl;tube([q*(ex+(bx-ex)*a),ey*(1-a),z],[q*ex,ey,z],.028,knot,fr);tube([q*ex,ey,z],[q*ex*(1-b),ey+(fy-ey)*b,z],.028,knot,fr);tube([0,fy,z],[q*ex*b,fy-(fy-ey)*b,z],.028,knot,fr)}
@@ -148,8 +148,8 @@ const tentParts=(W,L,E,F,n,win)=>{const key=[W,L,E,F,n,win].join();if(tentCache[
  const peg=(x,z)=>tube([x,-.03,z],[x,.06,z],.011,steel,fr,5);for(const q of[-1,1]){const k=Math.round(L);for(let i=0;i<=k;i++)peg(q*(hb+FL-.03),-L/2+i*L/k);peg(q*hb*.4,-L/2-FL+.03)}for(const q of[-1,1])peg(q*hb*.55,L/2+FL-.03);
  for(const q of[-1,1])for(let i=0;i<=n;i++){const z=-L/2+i*bay,e=z+(i===0?-.8:i===n?.8:0);tube([q*ht,E,z],[q*(hb+1.1),.04,e],.005,rope,guy,4);tube([q*(hb+1.05),-.02,e],[q*(hb+1.16),.14,e],.011,steel,guy,5)}
  const lb=mesh(new T.SphereGeometry(.06,12,8),bulbM,fr,false);lb.position.y=fy-.3;tube([0,fy-.25,0],[0,fy,0],.006,dark,fr,4);
- for(const q of[skin,open,shut,fr,guy])q.traverse(o=>{if(o.geometry)o.geometry.userData.keep=1});return tentCache[key]={skin,open,shut,fr,guy}};
-const tent=(E,F,n)=>(p,it)=>{const t=tentParts(it.w,it.l,E,F,n,it.win!==false),g=t.skin.clone();g.add((it.open===false?t.shut:t.open).clone());if(it.guy)g.add(t.guy.clone());g.name='skin';p.add(g,t.fr.clone())};
+ for(const q of[skin,back,open,shut,fr,guy])q.traverse(o=>{if(o.geometry)o.geometry.userData.keep=1});return tentCache[key]={skin,back,open,shut,fr,guy}};
+const tent=(E,F,n)=>(p,it)=>{const t=tentParts(it.w,it.l,E,F,n,it.win!==false),g=t.skin.clone();g.add((it.open===false?t.shut:t.open).clone());if(it.d2){const b=(it.d2==='auf'?t.open:t.shut).clone();b.rotation.y=Math.PI;g.add(b)}else g.add(t.back.clone());if(it.guy)g.add(t.guy.clone());g.name='skin';p.add(g,t.fr.clone())};
 
 /* ---------- Bauteile ---------- */
 const legs=(p,m,w,h,l,r=.02)=>{for(const x of[-1,1])for(const z of[-1,1])tube([x*(w/2-.05),0,z*(l/2-.05)],[x*(w/2-.05),h,z*(l/2-.05)],r,m,p,6)};
