@@ -13,17 +13,9 @@ npm test
 
 ## Veröffentlichen mit GitHub Pages
 
-1. Auf GitHub ein leeres Repository anlegen, ohne README.
-2. Im Projektordner:
+Einmalig im Repository unter **Settings → Pages → Source** „GitHub Actions“ wählen. Ist der erste Lauf vor dieser Einstellung fehlgeschlagen, ihn unter **Actions** neu starten.
 
-   ```sh
-   git remote add origin https://github.com/DEIN-NAME/lagerplaner.git
-   git push -u origin main
-   ```
-
-3. Auf GitHub unter **Settings → Pages → Source** „GitHub Actions“ wählen. Danach unter **Actions** den Ablauf einmal neu starten, falls der erste Lauf vor dieser Einstellung fehlgeschlagen ist.
-
-Jeder weitere Push auf `main` testet und veröffentlicht automatisch. GitHub Pages ist bei kostenlosen Konten nur für öffentliche Repositories verfügbar. Der Ordner `public/` läuft auch auf jedem anderen Webspace mit HTTPS.
+Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https://alluku.github.io/Lageplaner/. GitHub Pages ist bei kostenlosen Konten nur für öffentliche Repositories verfügbar. Der Ordner `public/` läuft auch auf jedem anderen Webspace mit HTTPS.
 
 ## Installieren
 
