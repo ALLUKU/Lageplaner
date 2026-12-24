@@ -195,6 +195,30 @@ const klapp=(p,z0,w,h,x)=>{const q=Math.sign(x);for(const s of[-1,1])tube([x,0,z
 const platte=(p,z0,w,h)=>{box(p,bierM,2.2,.026,w,0,h-.026,z0);for(const s of[-1,1]){box(p,bierK,2.2,.02,.006,0,h-.023,z0+s*(w/2+.001));box(p,green,.05,.03,w*.5,s*1.09,h-.031,z0)}};
 const biertisch=(p,w,z=0)=>{platte(p,z,w,.77);for(const x of[-.78,.78])klapp(p,z,w/2-.06,.745,x)},bierbank=(p,z=0)=>{platte(p,z,.25,.47);for(const x of[-.78,.78])klapp(p,z,.095,.445,x)};
 
+/* ---------- Nutzung von Biertischen, Bänken und Regalen: d = Tiefe der Fläche, Ursprung auf der Platte ---------- */
+const auf=(p,y,z,f)=>{const g=new T.Group();g.position.set(0,y,z);p.add(g);f(g);return g};
+const doseM=mat(0xc9281f,.45),deckM=mat(0x1c1c1e,.5),bandW=mat(0xe9ddc0,.9),wanneM=mat(0x33383e,.6,{side:T.DoubleSide}),wasserM=mat(0x7f9aa3,.12,{transparent:true,opacity:.75}),silberM=mat(0xc2c6c9,.32,{metalness:.35}),blechM=mat(0xb9bec1,.28,{metalness:.4}),gruenM=mat(0x2f8f45,.6),emailM=mat(0x1d1e20,.38,{side:T.DoubleSide}),rotM=mat(0xb5232b,.45);
+const dosen=(p,d)=>{const r=d>.4?2:1;for(let j=0;j<r;j++)for(let i=0;i<13;i++){const x=(i-6)*.158,z=r>1?(j?.12:-.12):0;box(p,doseM,.13,.2,.13,x,0,z);cyl(p,doseM,.058,.05,.02,x,.2,z,12);cyl(p,deckM,.058,.058,.035,x,.215,z,14);box(p,bandW,.085,.03,.002,x,.115,z+.066)}};
+const wanne=(p,x,z,a,b,h)=>{const s=[[1,0],[0,1],[-1,0],[0,-1]],k=.84;for(const[u,w]of s){surf((i,j)=>{const q=k+(1-k)*j,t=(i*2-1);return[x+(u?u*a/2:t*a/2)*q,.012+j*h,z+(w?w*b/2:t*b/2)*q]},1,1,(i,j)=>[i,j],wanneM,p);box(p,wanneM,u?.035:a+.04,.025,w?.035:b+.04,x+u*a/2,h-.008,z+w*b/2)}box(p,wanneM,a*k,.014,b*k,x,0,z);box(p,wasserM,a*.93,.004,b*.93,x,h*.62,z).castShadow=false};
+const brenner=(p,x,topf)=>{const z=0;box(p,silberM,.72,.09,.4,x,.03,z);for(const a of[-.32,.32])for(const b of[-.16,.16])cyl(p,deckM,.018,.018,.03,x+a,0,z+b,10);for(const q of[-.18,.18]){cyl(p,dark,.055,.05,.025,x+q,.12,z,20);cyl(p,steel,.09,.09,.006,x+q,.119,z,20);for(let i=0;i<4;i++){const a=i*Math.PI/2+.785;tube([x+q+Math.cos(a)*.045,.158,z+Math.sin(a)*.045],[x+q+Math.cos(a)*.17,.158,z+Math.sin(a)*.17],.007,dark,p,6);tube([x+q+Math.cos(a)*.16,.12,z+Math.sin(a)*.16],[x+q+Math.cos(a)*.16,.158,z+Math.sin(a)*.16],.007,dark,p,6)}const k=cyl(p,deckM,.02,.02,.025,x+q,.065,z+.21,14);k.rotation.x=Math.PI/2}
+ if(topf){cyl(p,silberM,.15,.15,.24,x-.18,.166,z,28);cyl(p,silberM,.155,.155,.012,x-.18,.406,z,28);cyl(p,steel,.02,.02,.03,x-.18,.418,z,10);for(const s of[-1,1])tube([x-.18+s*.15,.34,z-.04],[x-.18+s*.15,.34,z+.04],.009,steel,p,6)}};
+/* Gemüseschneider: Gehäuse mit schräger Front, Schwenkkopf mit Einfüllschacht und Rohr, Hebel */
+const schneider=(p,x)=>auf(p,0,0,g=>{g.position.x=x;for(const a of[-.09,.09])for(const b of[-.16,.13])cyl(g,deckM,.022,.026,.045,a,0,b,12);prof(g,silberM,[[-.21,.05],[.17,.05],[.22,.26],[.06,.41],[-.21,.39]],.25,.018);const k=box(g,silberM,.23,.045,.27,0,.335,.12);k.rotation.x=.75;
+ const h=auf(g,.36,.1,q=>{cyl(q,silberM,.034,.034,.2,-.06,0,0,18);cyl(q,deckM,.028,.028,.01,-.06,.196,0,16);box(q,silberM,.1,.17,.09,.05,0,0);box(q,deckM,.085,.006,.075,.05,.168,0);tube([-.1,.19,-.07],[.1,.23,-.07],.014,silberM,q,8);tube([.1,.23,-.07],[.19,.24,-.07],.017,deckM,q,10)});h.rotation.x=.35;
+ box(g,red,.022,.028,.012,.127,.25,.0);box(g,gruenM,.022,.028,.012,.127,.215,.0);for(let i=0;i<4;i++)box(g,lineT,.004,.006,.3,.127,.09+i*.018,-.02);tube([0,.12,-.2],[.05,.01,-.24],.006,deckM,g,6)});
+const auflage=(p,d)=>{box(p,blechM,2.21,.006,d+.012,0,0,0);for(const s of[-1,1]){box(p,blechM,2.21,.036,.004,0,-.03,s*(d/2+.005));box(p,blechM,.004,.036,d+.012,s*1.104,-.03,0)}};
+const ZWECK={gew:['Gewürzregal',(p,d)=>dosen(p,d)],brenn:['Tischbrenner',p=>{brenner(p,-.52,1);brenner(p,.52)}],spuel:['Spülwannen',(p,d)=>{if(d>.4)for(const x of[-.58,0,.58])wanne(p,x,0,.5,.78,.34);else for(const x of[-.45,.45])wanne(p,x,0,.78,.5,.34)}],schneid:['Schneidemaschinen',p=>{schneider(p,-.55);schneider(p,.55)}],metall:['Metallauflage',(p,d)=>auflage(p,d)],schnmet:['Schneidemaschinen auf Metallauflage',(p,d)=>{auflage(p,d);auf(p,.006,0,q=>{schneider(q,-.55);schneider(q,.55)})}]};
+const zweck=(p,it,L)=>{const z=ZWECK[it.zw];if(z)for(const[y,d,o]of L)auf(p,y,o||0,q=>z[1](q,d))};
+/* Regale aus gestapelten Bierbänken, auch mit Biertisch als Unterbau (Bank steht hinten auf dem Tisch) */
+const regalB=n=>(p,it)=>{for(let i=0;i<n;i++)auf(p,i*.47,0,q=>bierbank(q));zweck(p,it,[...Array(n)].map((_,i)=>[(i+1)*.47,.25]))};
+const regalT=(p,it)=>{biertisch(p,.5);auf(p,.77,-.11,q=>bierbank(q));zweck(p,it,it.zw==='gew'?[[1.24,.25,-.11],[.77,.25,-.11]]:[[1.24,.25,-.11],[.77,.5,0]])};
+/* Paellabrenner: Dreibein, Ringbrenner mit Reglern, Pfanne 90 cm */
+const paella=p=>{const Y=.76;for(let i=0;i<3;i++){const a=i*2.0944+.35,b=a+2.0944,c=(q,r,y)=>[Math.sin(q)*r,y,Math.cos(q)*r];tube(c(a,.29,Y-.05),c(a,.4,0),.015,rotM,p,10);cyl(p,deckM,.018,.018,.025,Math.sin(a)*.4,0,Math.cos(a)*.4,10);tube(c(a,.365,.24),c(b,.365,.24),.009,rotM,p,8);tube(c(a,.365,.24),c((a+b)/2,.17,.33),.007,rotM,p,6);tube(c(a,.29,Y-.055),c(b,.29,Y-.055),.01,rotM,p,8);tube(c(a,.07,Y-.075),c(a,.33,Y-.045),.009,rotM,p,6);tube(c(a,.33,Y-.045),c(a,.33,Y),.009,rotM,p,6)}
+ for(const r of[.09,.19,.29]){const o=mesh(new T.TorusGeometry(r,.009,8,40),steel,p);o.rotation.x=Math.PI/2;o.position.y=Y-.055}for(const x of[-.05,0,.05])tube([x,Y-.06,.08],[x,Y-.075,.44],.008,steel,p,6);box(p,orange,.24,.07,.07,0,Y-.115,.45);for(const x of[-.07,0,.07]){const k=cyl(p,deckM,.018,.018,.025,x,Y-.095,.49,14);k.rotation.x=Math.PI/2}
+ const g=[[0,Y],[.375,Y],[.39,Y+.006],[.442,Y+.062],[.452,Y+.066],[.452,Y+.07],[.436,Y+.068],[.385,Y+.012],[0,Y+.008]];mesh(new T.LatheGeometry(g.map(q=>new T.Vector2(...q)),56),emailM,p);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+.785,P=(r,s,y)=>[Math.sin(a)*r+Math.cos(a)*s,Y+y,Math.cos(a)*r-Math.sin(a)*s];const q=[P(.44,-.075,.05),P(.49,-.07,.075),P(.51,-.045,.085),P(.51,.045,.085),P(.49,.07,.075),P(.44,.075,.05)];for(let j=1;j<q.length;j++)tube(q[j-1],q[j],.008,rotM,p,8)}
+ let v=[.1,Y-.09,.46];for(const w of[[.24,Y-.16,.47],[.3,.3,.42],[.26,.04,.36],[.12,.02,.42]]){tube(v,w,.008,orange,p,6);v=w}};
+
 /* ---------- Gasflaschen und Schränke ---------- */
 const gasM=mat(0x8d8a78,.55),zinkM=mat(0xaab2b8,.38,{metalness:.35}),zinkI=mat(0x6f777c,.6);
 const[sc,sx]=cnv(64);sx.fillStyle='#f2d21b';sx.fillRect(0,0,64,64);sx.lineWidth=4;sx.strokeStyle='#1b1b1b';sx.strokeRect(3,3,58,58);sx.fillStyle='#1b1b1b';sx.font='700 48px Arial, sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('G',32,35);const gSign=new T.MeshStandardMaterial({map:tex(sc),roughness:.6});
@@ -257,12 +281,16 @@ const C=[
  ['Boden','flaeche','Freie Fläche',4,4,.02,(p,i)=>{const o=mesh(new T.PlaneGeometry(i.w,i.l),custom,p,false);o.rotation.x=-Math.PI/2;o.position.y=.05},{size:1}],
  ['Küche','tisch','Arbeitstisch',2,.7,.9,(p,i)=>{legs(p,steel,i.w,.88,i.l);box(p,steel,i.w,.03,i.l,0,.87,0);box(p,steel,i.w-.1,.02,i.l-.1,0,.25,0)},{size:1}],
  ['Küche','kocher','Hockerkocher mit Topf',.6,.6,1,p=>{legs(p,dark,.58,.42,.58,.02);box(p,dark,.58,.05,.58,0,.4,0);cyl(p,steel,.27,.27,.48,0,.46,0,28);cyl(p,steel,.28,.27,.03,0,.94,0,28);cyl(p,dark,.03,.03,.05,0,.97,0,10);for(const s of[-1,1])tube([s*.27,.8,-.06],[s*.27,.8,.06],.02,dark,p)}],
+ ['Küche','paella','Paellabrenner mit Pfanne 90 cm',1.04,1.04,.84,paella],
  ['Küche','spuele','Spültisch, 2 Becken',1.4,.7,.95,p=>{legs(p,steel,1.4,.88,.7);for(const x of[-.35,.35]){box(p,steel,.62,.03,.62,x,.6,0);for(const s of[-1,1]){box(p,steel,.62,.3,.02,x,.6,s*.31);box(p,steel,.02,.3,.62,x+s*.31,.6,0)}}tube([0,.9,-.3],[0,1.2,-.3],.015,knot,p);tube([0,1.2,-.3],[0,1.2,-.05],.015,knot,p)}],
  ['Küche','ausgabe','Ausgabetheke',3,.8,1.1,(p,i)=>{box(p,wd,i.w,.95,.04,0,0,i.l/2-.02);legs(p,wd2,i.w,.98,i.l,.03);box(p,wd,i.w,.04,i.l,0,.98,0)},{size:1}],
- ['Möbel','btisch','Biertisch 220 × 50 cm',2.2,.5,.77,p=>biertisch(p,.5)],
- ['Möbel','btisch70','Biertisch 220 × 70 cm',2.2,.7,.77,p=>biertisch(p,.7)],
- ['Möbel','bbank','Bierbank 220 × 25 cm',2.2,.25,.47,p=>bierbank(p)],
- ['Möbel','bier','Bierzeltgarnitur',2.2,1.5,.77,p=>{biertisch(p,.5);for(const q of[-1,1])bierbank(p,q*.62)}],
+ ['Möbel','btisch','Biertisch 220 × 50 cm',2.2,.5,.77,(p,i)=>{biertisch(p,.5);zweck(p,i,[[.77,.5]])},{zw:1,bt:1}],
+ ['Möbel','btisch70','Biertisch 220 × 70 cm',2.2,.7,.77,(p,i)=>{biertisch(p,.7);zweck(p,i,[[.77,.7]])},{zw:1,bt:1}],
+ ['Möbel','bbank','Bierbank 220 × 25 cm',2.2,.25,.47,(p,i)=>{bierbank(p);zweck(p,i,[[.47,.25]])},{zw:1,bb:1}],
+ ['Möbel','regalt','Regal: Biertisch + Bank',2.2,.5,1.24,regalT,{zw:2,bt:1,bb:1}],
+ ['Möbel','regal2','Regal aus 2 Bierbänken',2.2,.25,.94,regalB(2),{zw:2,bb:2}],
+ ['Möbel','regal3','Regal aus 3 Bierbänken',2.2,.25,1.41,regalB(3),{zw:2,bb:3}],
+ ['Möbel','bier','Bierzeltgarnitur',2.2,1.5,.77,p=>{biertisch(p,.5);for(const q of[-1,1])bierbank(p,q*.62)},{bt:1,bb:2}],
  ['Küche','kuehl','Kühlanhänger',2,3.6,2.4,p=>{box(p,white,1.9,1.85,3,0,.5,.1);box(p,steel,.95,1.6,.03,0,.6,1.62);wheel(p,-.9,.1,.32);wheel(p,.9,.1,.32);tube([0,.5,-1.4],[0,.45,-1.8],.04,dark,p);box(p,dark,.9,.5,.3,0,1.6,-1.5)}],
  ['Wasser','ibc','Trinkwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,pvc)],
  ['Wasser','ibcab','Abwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,mat(0x7a7466,.7))],
@@ -322,5 +350,5 @@ const selM=new T.MeshBasicMaterial({color:0xe2371d,depthTest:false,transparent:t
 const outline=(it,far)=>{while(sel.children.length){sel.children[0].geometry.dispose();sel.remove(sel.children[0])}if(!it)return touch();const t=Math.max(.035,far*.0035),w=it.w/2+.1,l=it.l/2+.1,add=(a,b,x,z)=>{const o=new T.Mesh(new T.BoxGeometry(a,.02,b),selM);o.position.set(x,.08,z);o.renderOrder=9;sel.add(o)};add(w*2,t,0,-l);add(w*2,t,0,l);add(t,l*2,-w,0);add(t,l*2,w,0);const c=new T.Mesh(new T.ConeGeometry(t*4,t*8,3),selM);c.rotation.x=Math.PI/2;c.position.set(0,.08,l+t*6);c.renderOrder=9;sel.add(c);sel.position.set(it.x,0,it.z);sel.rotation.y=(180-it.r)*Math.PI/180;touch()};
 const hand=new T.Group();scene.add(hand);const handles=(P,far)=>{while(hand.children.length){hand.children[0].geometry.dispose();hand.remove(hand.children[0])}if(P)for(let i=0;i<P.length;i+=2){const o=new T.Mesh(new T.SphereGeometry(Math.max(.12,far*.009),16,12),selM);o.position.set(P[i],.15,P[i+1]);o.renderOrder=9;hand.add(o)}touch()};
 const grid=new T.Group(),gl=(n,s,c,o)=>{const q=new T.GridHelper(n*s,n,c,c);q.material.transparent=true;q.material.opacity=o;q.material.depthWrite=false;q.position.y=.02;grid.add(q)};gl(80,1,0xffffff,.22);gl(16,5,0xffffff,.5);grid.visible=false;scene.add(grid);
-window.W3={planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
+window.W3={ZWECK,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
 }
