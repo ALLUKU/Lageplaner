@@ -279,6 +279,14 @@ const m90a=(p,i)=>{const w=i.w,H=i.h,db=1.95,l=Math.max(4,i.l),zv=l/2,at=z=>zv-z
  for(const q of[-1,1]){tube([q*.38,.7,at(fa-.55)],[0,.72,at(.12)],.045,frameM,p,8);tyre(p,q*(w/2-.03),at(fa),.5,1);tyre(p,q*(w/2-.03),at(ra),.5,1);box(p,red,.32,.12,.04,q*(w/2-.35),.7,at(l-.05));box(p,orange,.02,.05,.1,q*(w/2+.01),1.1,at(db+b/2))}
  {const o=mesh(new T.TorusGeometry(.06,.022,8,20),steel,p);o.rotation.x=Math.PI/2;o.position.set(0,.72,at(.07))}tube([.1,.95,at(fa-.5)],[.06,.85,at(.3)],.014,dark,p,6);tube([-.1,.95,at(fa-.5)],[-.06,.85,at(.3)],.014,red,p,6);
  seite(p,w,at(ra-.75),at(fa+.75));stuetze(p,w,at(l-.35),1.15);box(p,frameM,w-.3,.12,.1,0,.5,at(l-.08));{const o=mesh(new T.CylinderGeometry(.48,.48,.24,24),tyreM,p);o.position.set(0,.55,at((fa+ra)/2))}};
+/* Schlafplatz: Isomatte mit Mumienschlafsack, Kopf hinten; die Farbe wechselt je Objekt */
+const matteM=mat(0x4f6f7d,.9),sackI=mat(0xc9b48a,.95),sackM=[0x2f5d8a,0x9a3b2e,0x3f6b45,0x5b4a78].map(c=>mat(c,.8)),kissM=mat(0xe6e0d2,.95);
+const schlaf=(p,it)=>{const n=[...String(it.id||'')].reduce((s,c)=>s+c.charCodeAt(0),0)%4,m=sackM[n];box(p,matteM,.6,.075,2,0,0,0);for(let i=0;i<9;i++)box(p,matteM,.58,.006,.13,0,.075,-.88+i*.22);p=auf(p,.05,0,()=>{});
+ /* Halbbreite und Höhe entlang der Länge: v=0 Schulter, v=1 Fuß */
+ const B=v=>v>.93?.17*Math.sqrt(Math.max(0,1-((v-.93)/.07)**2))+.02:.29-.12*Math.max(0,v-.12)/.81,H=v=>(.17-.05*v)*(v>.9?Math.sqrt(Math.max(.05,1-((v-.9)/.105)**2)):1)*(.93+.07*Math.abs(Math.cos(v*30)));
+ surf((u,v)=>{const a=Math.PI*u;return[Math.cos(a)*B(v),.03+Math.sin(a)*H(v),-.6+v*1.56]},18,60,(u,v)=>[u,v],m,p);
+ const k=mesh(new T.CylinderGeometry(.3,.3,.03,28,1,false,Math.PI/2,Math.PI),m,p);k.position.set(0,.03,-.6);k.rotation.x=0;k.scale.z=.9;const o=mesh(new T.SphereGeometry(1,20,12),sackI,p);o.scale.set(.26,.13,.05);o.position.set(0,.045,-.6);
+ const q=mesh(new T.SphereGeometry(1,20,12),kissM,p);q.scale.set(.2,.055,.13);q.position.set(0,.095,-.74);tube([.1,.2,-.58],[.13,.165,.1],.006,deckM,p,6)};
 const C=[
  ['Zelte','sg300','Lanco SG 300',5.9,6,2.85,tent(1.94,2.85,3),{kg:96,tent:1}],
  ['Zelte','sg500','Lanco SG 500',5.9,10,2.85,tent(1.9,2.85,5),{kg:134,tent:1}],
@@ -307,6 +315,7 @@ const C=[
  ['Möbel','regal2','Regal aus 2 Bierbänken',2.2,.25,.94,regalB(2),{zw:2,bb:2}],
  ['Möbel','regal3','Regal aus 3 Bierbänken',2.2,.25,1.41,regalB(3),{zw:2,bb:3}],
  ['Möbel','bier','Bierzeltgarnitur',2.2,1.5,.77,p=>{biertisch(p,.5);for(const q of[-1,1])bierbank(p,q*.62)},{bt:1,bb:2}],
+ ['Möbel','schlaf','Schlafplatz: Isomatte + Schlafsack',.6,2,.27,schlaf],
  ['Küche','kuehl','Kühlanhänger',2,3.6,2.4,p=>{box(p,white,1.9,1.85,3,0,.5,.1);box(p,steel,.95,1.6,.03,0,.6,1.62);wheel(p,-.9,.1,.32);wheel(p,.9,.1,.32);tube([0,.5,-1.4],[0,.45,-1.8],.04,dark,p);box(p,dark,.9,.5,.3,0,1.6,-1.5)}],
  ['Wasser','ibc','Trinkwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,pvc)],
  ['Wasser','ibcab','Abwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,mat(0x7a7466,.7))],
