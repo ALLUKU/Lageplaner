@@ -33,14 +33,14 @@ class Pdf{
 
 /* ---------- Plan ---------- */
 const SKALA=[20,25,40,50,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000];
-const INK=0x23281c,GRAU=0x6f7268,ROT=0xb3311d,FARBE={Boden:0xe3e4e1,Küche:0xf6d9b0,Möbel:0xf3e2b8,Wasser:0xcfe2f5,Strom:0xfbe2c4,Gas:0xf7cfc9,Platz:0xe2ddd0,Fahrzeuge:0xd5d8dc,Zelte:0xfffdf6};
+const INK=0x23281c,GRAU=0x6f7268,ROT=0xb3311d,FARBE={Boden:0xe3e4e1,Küche:0xf6d9b0,Möbel:0xf3e2b8,Lager:0xdfe8d2,Wasser:0xcfe2f5,Strom:0xfbe2c4,Gas:0xf7cfc9,Platz:0xe2ddd0,Fahrzeuge:0xd5d8dc,Zelte:0xfffdf6};
 const RUND=new Set(['paella','gas','stand','mast','feuer']),HIMMEL=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'];
 const rad=i=>(180-i.r)*Math.PI/180,welt=(i,x,z)=>{const a=rad(i),c=Math.cos(a),s=Math.sin(a);return[i.x+x*c+z*s,i.z-x*s+z*c]},lokal=(t,x,z)=>{const a=rad(t),c=Math.cos(a),s=Math.sin(a),dx=x-t.x,dz=z-t.z;return[dx*c-dz*s,dx*s+dz*c]};
 const flur=P=>{const o=[];for(let i=0;i<P.length;i+=2)o.push([P[i],P[i+1]]);return o};
 
 /* D: {plan, byT, LT, name(i), liste, umgebung:{a,r,b,t}, planeAn(i), papier:'a4'|'a3', heute} */
 const build=D=>{
- const {plan,byT,LT}=D,items=plan.items.filter(i=>i.t!=='mensch'&&byT[i.t]),ORD=['Zelte','Boden','Küche','Möbel','Wasser','Strom','Gas','Platz','Fahrzeuge'],cat=i=>byT[i.t].cat;
+ const {plan,byT,LT}=D,items=plan.items.filter(i=>i.t!=='mensch'&&byT[i.t]),ORD=['Zelte','Boden','Küche','Möbel','Lager','Wasser','Strom','Gas','Platz','Fahrzeuge'],cat=i=>byT[i.t].cat;
  const zeltig=i=>!!byT[i.t].tent||i.t==='pav',liste=[...items].sort((a,b)=>ORD.indexOf(cat(a))-ORD.indexOf(cat(b))||Math.round(a.z-b.z)||a.x-b.x),nr=new Map(liste.map((i,k)=>[i.id,k+1]));
  const ecken=(i,m=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>welt(i,a*(i.w/2+m),b*(i.l/2+m)));
  /* Ausschnitt */
@@ -70,7 +70,7 @@ const build=D=>{
   for(const i of rest){const o={f:FARBE[cat(i)]||0xe2ddd0,s:INK,w:.25},q=T(i.x,i.z);if(RUND.has(i.t)){pdf.circ(q[0],q[1],mm(Math.min(i.w,i.l)/2),o);continue}pdf.poly(eck(i),o);
    if(cat(i)==='Fahrzeuge'){const a=i.t==='m90a'?i.l/2-1.95:i.t==='m90'?i.l/2-2.2:i.l/2-1.7;pdf.line([lp(i,-i.w/2,a),lp(i,i.w/2,a)],{s:INK,w:.2})}
    const f={s:GRAU,w:.15,f:0xffffff},kreis=(x,r)=>{const c=lp(i,x,0);pdf.circ(c[0],c[1],mm(r),f)},kasten=(x,a,b)=>pdf.poly(PT([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>welt(i,x+u*a/2,v*b/2))),f);
-   if(mm(1)>=8){if(i.zw==='brenn')for(const x of[-.55,.55])kreis(x,.17);if(i.zw==='spuel')for(const x of i.l>.4?[-.58,0,.58]:[-.45,.45])kasten(x,i.l>.4?.5:.78,i.l>.4?.78:.5);if(/^sch/.test(i.zw||''))for(const x of[-.55,.55])kasten(x,.25,.45);if(i.zw==='lager')for(const x of[-.65,0,.65])kasten(x,.6,.4)}}
+   if(mm(1)>=8){if(i.zw==='brenn')for(const x of[-.55,.55])kreis(x,.17);if(i.zw==='spuel')for(const x of i.l>.4?[-.58,0,.58]:[-.45,.45])kasten(x,i.l>.4?.5:.78,i.l>.4?.78:.5);if(/^sch/.test(i.zw||''))for(const x of[-.55,.55])kasten(x,.25,.45);if(i.la)for(const a of[-.2,.2])for(const b of[-.3,.3])pdf.poly(PT([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>welt(i,a+u*.19,b+v*.29))),f);if(i.zw==='lager')for(const x of[-.65,0,.65])kasten(x,.6,.4)}}
   for(const l of plan.lines)if(l.t!=='weg'){const c=LT[l.t].c,P=PT(flur(l.p));pdf.line(P,{s:c,w:l.t==='mass'?.3:.65,d:l.t==='zaun'?[2.5,1]:l.t==='strom'?[3,.9]:undefined});if(l.t==='mass')for(const q of[P[0],P[P.length-1]])pdf.circ(q[0],q[1],.7,{f:c})}
   /* Beschriftung: Nummern, dazu Namen der Zelte und Fahrzeuge, wenn Platz ist */
   for(const i of[...boden,...zelt,...rest]){if(i===O.ohne)continue;const g=zeltig(i)||cat(i)==='Boden',ph=Math.min(i.w,i.l),pt=g?9:Math.max(5.5,Math.min(8.5,mm(ph)*1.55)),q=g?lp(i,-i.w/2+Math.min(i.w*.2,mm(1)>8?.55:1),-i.l/2+Math.min(i.l*.2,mm(1)>8?.55:1)):T(i.x,i.z),t=String(nr.get(i.id)),r=Math.max(width(t,pt,1)/2+.9,pt/K*.55+.35);if(g)pdf.circ(q[0],q[1],r,{f:zeltig(i)?INK:0x7d807a});else if(mm(ph)<r*2)pdf.circ(q[0],q[1],r,{f:0xffffff,s:INK,w:.15});pdf.text(q[0],q[1]+pt/K*.36,t,pt,{b:1,a:'m',c:g?0xffffff:INK});}
