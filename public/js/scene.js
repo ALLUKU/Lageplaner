@@ -99,7 +99,7 @@ const setSun=(date,lat,lon,cx=0,cz=0)=>{const D=Math.PI/180,d=date/864e5-10957.5
  const day=ss(-8,9,deg),gold=ss(26,4,deg),ng=1-ss(-12,0,deg);U.sd.value.copy(v);U.top.value.copy(mix(0x040812,mix(0x2f6db4,0x3b5a8c,gold),day));U.hor.value.copy(mix(0x101a2c,mix(0xb9d4e6,0xf0b98a,gold),day));U.gl.value.copy(mix(0xfff0d0,0xff9040,gold)).multiplyScalar(.2+.8*ss(-10,2,deg));U.ng.value=ng;scene.fog.color.copy(U.hor.value).multiplyScalar(.93);
  const up=ss(-1,6,deg);if(up>0){v.y=Math.max(v.y,.06);sun.position.copy(v).multiplyScalar(130);sun.color.copy(mix(0xfff3df,0xff9c55,gold));sun.intensity=1.55*up}else{sun.position.set(60,90,55);sun.color.set(0x8fa8d8);sun.intensity=.16}
  sun.target.position.set(cx,0,cz);sun.position.x+=cx;sun.position.z+=cz;hemi.intensity=.1+.5*day;hemi.color.copy(mix(0x5a74a8,mix(0xc4dcf4,0xdcc3b8,gold),day));
- const on=1-ss(-3,7,deg);skinM.emissive.copy(mix(0xffe2b0,0xffa94e,on));skinM.emissiveIntensity=.36*on+.13*day;pvcW.emissive.copy(mix(0xffffff,0xffb765,on));pvcW.emissiveIntensity=.38*on+.1*day;cotM.emissive.copy(mix(0xffe9c4,0xffa94e,on));cotM.emissiveIntensity=.36*on+.09*day;seamM.emissive.set(0x8a5a28);seamM.emissiveIntensity=.22*on;bulbM.emissiveIntensity=3*on;lampM.emissiveIntensity=2.5*on;for(const l of lamps)l.intensity=1.6*on;shadow();return deg};
+ const on=1-ss(-3,7,deg);skinM.emissive.copy(mix(0xffe2b0,0xffa94e,on));skinM.emissiveIntensity=.36*on+.13*day;pvcW.emissive.copy(mix(0xffffff,0xffb765,on));pvcW.emissiveIntensity=.38*on+.1*day;cotM.emissive.copy(mix(0xffe9c4,0xffa94e,on));cotM.emissiveIntensity=.36*on+.09*day;for(const m of Object.values(FARBE))for(const[a,b]of m)if(b.userData.e){b.emissive.copy(a.emissive);b.emissiveIntensity=a.emissiveIntensity*b.userData.e}seamM.emissive.set(0x8a5a28);seamM.emissiveIntensity=.22*on;bulbM.emissiveIntensity=3*on;lampM.emissiveIntensity=2.5*on;for(const l of lamps)l.intensity=1.6*on;shadow();return deg};
 
 /* ---------- Materialien ---------- */
 const[fc,f2]=cnv(256);f2.fillStyle='#d3c4ae';f2.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){f2.fillStyle=`rgba(90,70,30,${R(.01,.07)})`;f2.fillRect(i,0,1,256);f2.fillStyle=`rgba(255,245,215,${R(.01,.07)})`;f2.fillRect(0,i,256,1)}for(let i=0;i<60;i++){f2.fillStyle=`rgba(${R()<.5?'110,85,40':'255,240,205'},.02)`;f2.beginPath();f2.arc(R(256),R(256),R(8,34),0,7);f2.fill()}
@@ -183,6 +183,19 @@ const haus=(p,it)=>{const W=it.w,L=it.l,E=.7,F=it.h,hb=W/2,k=(F-E)/hb,sk=new T.G
  for(const z of[-L/2+.05,0,L/2-.05]){tube([0,0,z],[0,F-.02,z],.0125,alu,p);tube([0,F-.03,z],[0,F+.05,z],.012,woodM,p,8);const s=mesh(new T.SphereGeometry(.024,10,8),woodM,p);s.position.set(0,F+.065,z)}tube([0,F-.035,-L/2+.03],[0,F-.035,L/2-.03],.014,alu,p);
  for(const g of[-1,1]){tube([0,F-.03,g*(L/2+zo)],[0,.02,g*(L/2+1.5)],.004,rope,p,4);tube([0,-.02,g*(L/2+1.48)],[0,.1,g*(L/2+1.56)],.008,steel,p,5)}const b=mesh(new T.SphereGeometry(.04,10,8),bulbM,p,false);b.position.set(.12,F-.3,0)};
 
+/* ---------- Planenfarben: Weiß und Oliv als Ersatz für die Stoffe der Zelte ---------- */
+const stoff=(base,s)=>{const[c,x]=cnv(256);x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle=`rgba(0,0,0,${R(0,s)})`;x.fillRect(i,0,1,256);x.fillStyle=`rgba(255,255,255,${R(0,s)})`;x.fillRect(0,i,256,1)}return tex(c)};
+const plane=(src,o,e)=>{const m=src.clone();if(m.map){m.map=m.emissiveMap=stoff(o,.06);m.color.set(0xffffff)}else m.color.set(o);m.userData.e=e;return m};
+const pavM=white.clone(),FARBE={weiss:new Map([[skinM,plane(skinM,'#eeece6',1)],[seamM,mat(0xd3d1c9,.95,{side:T.DoubleSide})]]),
+ oliv:new Map([[skinM,plane(skinM,'#6f7052',.5)],[seamM,mat(0x5a5b42,.95,{side:T.DoubleSide})],[pvcW,plane(pvcW,'#6c6f4c',.12)],[pvcS,mat(0x585a42,.7,{side:T.DoubleSide})],[cotM,plane(cotM,'#6f704c',.2)],[cotS,mat(0x5c5d42,.9,{side:T.DoubleSide})],[pavM,plane(pavM,'#6c6f50',0)]])};pavM.side=T.DoubleSide;FARBE.oliv.get(pavM).side=T.DoubleSide;
+const faerben=(p,f)=>{const m=FARBE[f];if(m)p.traverse(o=>{if(o.isMesh&&m.has(o.material))o.material=m.get(o.material)})};
+
+/* ---------- Bierzeltmöbel: Klappgestell je Seite aus zwei Beinen, Querrohr und Strebe ---------- */
+const bierM=mat(0xc98a3a,.45),bierK=mat(0x9c6526,.6);
+const klapp=(p,z0,w,h,x)=>{const q=Math.sign(x);for(const s of[-1,1])tube([x,0,z0+s*w],[x,h,z0+s*w],.013,green,p,6);for(const y of[.09,h*.62])tube([x,y,z0-w],[x,y,z0+w],.011,green,p,6);tube([x,h*.62,z0],[x-q*h*.42,h-.01,z0],.01,green,p,6);box(p,wd2,.05,.03,w*2+.06,x,h-.03,z0)};
+const platte=(p,z0,w,h)=>{box(p,bierM,2.2,.026,w,0,h-.026,z0);for(const s of[-1,1]){box(p,bierK,2.2,.02,.006,0,h-.023,z0+s*(w/2+.001));box(p,green,.05,.03,w*.5,s*1.09,h-.031,z0)}};
+const biertisch=(p,w,z=0)=>{platte(p,z,w,.77);for(const x of[-.78,.78])klapp(p,z,w/2-.06,.745,x)},bierbank=(p,z=0)=>{platte(p,z,.25,.47);for(const x of[-.78,.78])klapp(p,z,.095,.445,x)};
+
 /* ---------- Gasflaschen und Schränke ---------- */
 const gasM=mat(0x8d8a78,.55),zinkM=mat(0xaab2b8,.38,{metalness:.35}),zinkI=mat(0x6f777c,.6);
 const[sc,sx]=cnv(64);sx.fillStyle='#f2d21b';sx.fillRect(0,0,64,64);sx.lineWidth=4;sx.strokeStyle='#1b1b1b';sx.strokeRect(3,3,58,58);sx.fillStyle='#1b1b1b';sx.font='700 48px Arial, sans-serif';sx.textAlign='center';sx.textBaseline='middle';sx.fillText('G',32,35);const gSign=new T.MeshStandardMaterial({map:tex(sc),roughness:.6});
@@ -238,7 +251,7 @@ const C=[
  ['Zelte','party6','Partyzelt 4 × 6 m',4,6,3.1,party,{tent:1,kind:'party'}],
  ['Zelte','party10','Partyzelt 4 × 10 m',4,10,3.1,party,{tent:1,kind:'party'}],
  ['Zelte','thurgau','Tortuga Thurgau',2.5,4,2,haus,{tent:1,kind:'haus'}],
- ['Zelte','pav','Faltpavillon 3 × 3 m',3,3,3.1,(p,i)=>{legs(p,alu,i.w,2.1,i.l,.025);const r=new T.Group();r.name='skin';p.add(r);const o=mesh(new T.ConeGeometry(i.w/Math.SQRT2,.85,4,1,true),white,r);white.side=T.DoubleSide;o.rotation.y=Math.PI/4;o.position.y=2.68;for(const s of[-1,1]){box(r,white,i.w,.25,.02,0,2.02,s*i.l/2);box(r,white,.02,.25,i.l,s*i.w/2,2.02,0)}}],
+ ['Zelte','pav','Faltpavillon 3 × 3 m',3,3,3.1,(p,i)=>{legs(p,alu,i.w,2.1,i.l,.025);const r=new T.Group();r.name='skin';p.add(r);const o=mesh(new T.ConeGeometry(i.w/Math.SQRT2,.85,4,1,true),pavM,r);o.rotation.y=Math.PI/4;o.position.y=2.68;for(const s of[-1,1]){box(r,pavM,i.w,.25,.02,0,2.02,s*i.l/2);box(r,pavM,.02,.25,i.l,s*i.w/2,2.02,0)}},{col:1}],
  ['Boden','platte','Bodenplatten 1 × 1 m',6,6,.04,(p,i)=>tiles(p,i.w,i.l,1,.04,.012,plate),{size:1,floor:1}],
  ['Boden','fahr','Fahrplatte 3 × 1 m',1,3,.04,(p,i)=>box(p,plate2,1,.04,3),{}],
  ['Boden','pal','Europalette',.8,1.2,.144,p=>{for(let i=0;i<5;i++)box(p,wd,.12,.022,1.2,-.34+i*.17,.122,0);for(const z of[-.53,0,.53]){box(p,wd2,.8,.022,.1,0,.1,z);for(const x of[-.33,0,.33])box(p,wd2,.1,.1,.12,x,0,z)}}],
@@ -247,7 +260,10 @@ const C=[
  ['Küche','kocher','Hockerkocher mit Topf',.6,.6,1,p=>{legs(p,dark,.58,.42,.58,.02);box(p,dark,.58,.05,.58,0,.4,0);cyl(p,steel,.27,.27,.48,0,.46,0,28);cyl(p,steel,.28,.27,.03,0,.94,0,28);cyl(p,dark,.03,.03,.05,0,.97,0,10);for(const s of[-1,1])tube([s*.27,.8,-.06],[s*.27,.8,.06],.02,dark,p)}],
  ['Küche','spuele','Spültisch, 2 Becken',1.4,.7,.95,p=>{legs(p,steel,1.4,.88,.7);for(const x of[-.35,.35]){box(p,steel,.62,.03,.62,x,.6,0);for(const s of[-1,1]){box(p,steel,.62,.3,.02,x,.6,s*.31);box(p,steel,.02,.3,.62,x+s*.31,.6,0)}}tube([0,.9,-.3],[0,1.2,-.3],.015,knot,p);tube([0,1.2,-.3],[0,1.2,-.05],.015,knot,p)}],
  ['Küche','ausgabe','Ausgabetheke',3,.8,1.1,(p,i)=>{box(p,wd,i.w,.95,.04,0,0,i.l/2-.02);legs(p,wd2,i.w,.98,i.l,.03);box(p,wd,i.w,.04,i.l,0,.98,0)},{size:1}],
- ['Küche','bier','Bierzeltgarnitur',2.2,1.5,.78,p=>{box(p,wd,2.2,.03,.5,0,.75,0);for(const x of[-.8,.8])for(const z of[-.18,.18])tube([x,0,z],[x,.75,z],.018,green,p,6);for(const s of[-1,1]){box(p,wd,2.2,.03,.25,0,.45,s*.62);for(const x of[-.8,.8])tube([x,0,s*.62],[x,.45,s*.62],.018,green,p,6)}}],
+ ['Möbel','btisch','Biertisch 220 × 50 cm',2.2,.5,.77,p=>biertisch(p,.5)],
+ ['Möbel','btisch70','Biertisch 220 × 70 cm',2.2,.7,.77,p=>biertisch(p,.7)],
+ ['Möbel','bbank','Bierbank 220 × 25 cm',2.2,.25,.47,p=>bierbank(p)],
+ ['Möbel','bier','Bierzeltgarnitur',2.2,1.5,.77,p=>{biertisch(p,.5);for(const q of[-1,1])bierbank(p,q*.62)}],
  ['Küche','kuehl','Kühlanhänger',2,3.6,2.4,p=>{box(p,white,1.9,1.85,3,0,.5,.1);box(p,steel,.95,1.6,.03,0,.6,1.62);wheel(p,-.9,.1,.32);wheel(p,.9,.1,.32);tube([0,.5,-1.4],[0,.45,-1.8],.04,dark,p);box(p,dark,.9,.5,.3,0,1.6,-1.5)}],
  ['Wasser','ibc','Trinkwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,pvc)],
  ['Wasser','ibcab','Abwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,mat(0x7a7466,.7))],
@@ -282,7 +298,7 @@ const fuse=p=>{p.updateMatrixWorld(true);const G=new Map(),old=[];p.traverse(o=>
  const sk=new T.Group();sk.name='skin';for(const{m,s,c,L}of G.values()){const A=L.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();return g.applyMatrix4(o.matrixWorld)}),n=A.reduce((t,g)=>t+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let i=0;for(const g of A){P.set(g.attributes.position.array,i*3);N.set(g.attributes.normal.array,i*3);if(g.attributes.uv)U.set(g.attributes.uv.array,i*2);i+=g.attributes.position.count}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));mesh(g,m,s?sk:p,c)}
  for(const o of old){o.parent.remove(o);if(!o.geometry.userData.keep)o.geometry.dispose()}for(const g of[...p.children])if(g.isGroup)p.remove(g);p.add(sk)};
-const makeItem=it=>{const c=byT[it.t];if(!c)return null;const p=new T.Group();c.make(p,it);fuse(p);const h=new T.Mesh(new T.BoxGeometry(Math.max(it.w,.5),Math.max(it.h,.3),Math.max(it.l,.5)),hitM);h.position.y=Math.max(it.h,.3)/2;p.add(h);p.userData={it,hit:h};
+const makeItem=it=>{const c=byT[it.t];if(!c)return null;const p=new T.Group();c.make(p,it);if(it.f)faerben(p,it.f);fuse(p);const h=new T.Mesh(new T.BoxGeometry(Math.max(it.w,.5),Math.max(it.h,.3),Math.max(it.l,.5)),hitM);h.position.y=Math.max(it.h,.3)/2;p.add(h);p.userData={it,hit:h};
  if((c.tent||c.lamp)&&lamps.length<5){const l=new T.PointLight(0xffb765,0,c.lamp?22:15,1.6);l.position.set(0,c.lamp?3.8:2.2,c.lamp?.3:0);p.add(l);lamps.push(l);p.userData.lamp=l}
  pose(p);plan.add(p);return p};
 const pose=p=>{const i=p.userData.it;p.position.set(i.x,0,i.z);p.rotation.y=(180-i.r)*Math.PI/180};
