@@ -170,7 +170,7 @@ const party=(p,it)=>{const W=it.w,L=it.l,E=2,F=3.1,hb=W/2,n=Math.max(1,Math.roun
  for(const[x,y]of[[-hb+.035,E-.02],[hb-.035,E-.02],[0,F-.03]])tube([x,y,-L/2+.04],[x,y,L/2-.04],.019,pipe,p);const b=mesh(new T.SphereGeometry(.05,10,8),bulbM,p,false);b.position.y=F-.3;tube([0,F-.25,0],[0,F-.03,0],.006,dark,p,4)};
 
 /* ---------- Hauszelt Tortuga Thurgau (2,50 × 4,00 m, First 2,00 m, Wand 0,70 m, 3 Aufstellstäbe) ---------- */
-const cotM=new T.MeshStandardMaterial({color:0xefeadb,emissive:0xffe9c4,emissiveIntensity:.05,side:T.DoubleSide,roughness:.95}),cotS=mat(0xcfc8b4,.9,{side:T.DoubleSide}),tubM=mat(0x4b4d40,.8,{side:T.DoubleSide}),bandM=mat(0x566069,.8,{side:T.DoubleSide}),woodM=mat(0xc0702c,.6);
+const cotM=new T.MeshStandardMaterial({color:0xefeadb,emissive:0xffe9c4,emissiveIntensity:.05,side:T.DoubleSide,roughness:.95}),cotS=mat(0xcfc8b4,.9,{side:T.DoubleSide}),tubM=mat(0x8b8e86,.75,{side:T.DoubleSide}),bandM=mat(0x566069,.8,{side:T.DoubleSide}),woodM=mat(0xc0702c,.6);
 const haus=(p,it)=>{const W=it.w,L=it.l,E=.7,F=it.h,hb=W/2,k=(F-E)/hb,sk=new T.Group();sk.name='skin';p.add(sk);const id=(u,v)=>[u,v],S=(f,a,b,m=cotM)=>surf(f,a,b,id,m,sk),ov=.15,zo=.1,sg=z=>Math.abs(Math.sin((Math.max(-L/2,Math.min(L/2,z))+L/2)/L*2*Math.PI));
  for(const q of[-1,1]){S((u,v)=>{const z=(u-.5)*(L+2*zo),x=(hb+ov)*(1-v),d=.05*sg(z)*Math.sin(Math.min(1,v*1.05)*Math.PI)*(1-v**4);return[q*(x-d*.6),F-x*k-d*.7+(v===0?-.015*Math.abs(Math.cos(u*4*Math.PI)):0),z]},32,14);
   S((u,v)=>[q*(hb-.02*Math.sin(u*Math.PI*8)**2*Math.sin(v*Math.PI)),.02+v*(E-.075),(u-.5)*L],32,4);S((u,v)=>[q*(hb+.006),v*.11,(u-.5)*L],8,1,bandM);S((u,v)=>[q*((hb+ov)*.42+u*.012+.004),F-(hb+ov)*.42*k+.012-u*.012*k,(v-.5)*L],1,10,cotS);
@@ -179,7 +179,6 @@ const haus=(p,it)=>{const W=it.w,L=it.l,E=.7,F=it.h,hb=W/2,k=(F-E)/hb,sk=new T.G
  const xo=y=>y<=E?hb:(F-y)/k;
  for(const[g,o]of[[1,it.open!==false],[-1,it.d2==='auf']])for(const q of[-1,1]){const P=(u,y,d=0)=>{const b=xo(y),a=o?b*(.84-.12*Math.exp(-((y-.55)**2)*8)):0,x=a+(b-a)*u;return[q*x,y,g*(L/2+d+(o?.05*(1+Math.sin(u*22+y*2))*Math.min(1,b*1.4)*(1-u*.8):.008*Math.sin(u*8+y*4)*Math.sin(u*Math.PI)))]};
   for(const[a,b,c]of[[.02,E,5],[E,F-.03,10]])S((u,v)=>P(u,a+(b-a)*v),18,c);S((u,v)=>P(u,v*.11,.006),18,1,bandM);if(!o&&q>0){S((u,v)=>{const y=.05+v*(F-.25);return[(u-.5)*.09,y,g*(L/2+.012)]},1,6,cotS);for(let i=0;i<6;i++)tube([-.03,.2+i*.26,g*(L/2+.022)],[.03,.2+i*.26,g*(L/2+.022)],.008,wd2,sk,6)}}
- {const f=mesh(new T.PlaneGeometry(W-.02,L-.02),tubM,p,false);f.rotation.x=-Math.PI/2;f.position.y=.025}
  for(const z of[-L/2+.05,0,L/2-.05]){tube([0,0,z],[0,F-.02,z],.0125,alu,p);tube([0,F-.03,z],[0,F+.05,z],.012,woodM,p,8);const s=mesh(new T.SphereGeometry(.024,10,8),woodM,p);s.position.set(0,F+.065,z)}tube([0,F-.035,-L/2+.03],[0,F-.035,L/2-.03],.014,alu,p);
  for(const g of[-1,1]){tube([0,F-.03,g*(L/2+zo)],[0,.02,g*(L/2+1.5)],.004,rope,p,4);tube([0,-.02,g*(L/2+1.48)],[0,.1,g*(L/2+1.56)],.008,steel,p,5)}const b=mesh(new T.SphereGeometry(.04,10,8),bulbM,p,false);b.position.set(.12,F-.3,0)};
 
@@ -298,7 +297,11 @@ const fuse=p=>{p.updateMatrixWorld(true);const G=new Map(),old=[];p.traverse(o=>
  const sk=new T.Group();sk.name='skin';for(const{m,s,c,L}of G.values()){const A=L.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();return g.applyMatrix4(o.matrixWorld)}),n=A.reduce((t,g)=>t+g.attributes.position.count,0),P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let i=0;for(const g of A){P.set(g.attributes.position.array,i*3);N.set(g.attributes.normal.array,i*3);if(g.attributes.uv)U.set(g.attributes.uv.array,i*2);i+=g.attributes.position.count}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));mesh(g,m,s?sk:p,c)}
  for(const o of old){o.parent.remove(o);if(!o.geometry.userData.keep)o.geometry.dispose()}for(const g of[...p.children])if(g.isGroup)p.remove(g);p.add(sk)};
-const makeItem=it=>{const c=byT[it.t];if(!c)return null;const p=new T.Group();c.make(p,it);if(it.f)faerben(p,it.f);fuse(p);const h=new T.Mesh(new T.BoxGeometry(Math.max(it.w,.5),Math.max(it.h,.3),Math.max(it.l,.5)),hitM);h.position.y=Math.max(it.h,.3)/2;p.add(h);p.userData={it,hit:h};
+/* Bodenplane: liegt knapp über Bodenplatten (4 cm), damit beides zusammen geht. Beim Thurgau gehört sie zum Zelt, sonst ist sie Zubehör */
+const planeAn=it=>{const c=byT[it.t];return!!c&&!!(c.tent||c.col)&&(it.bo??c.kind==='haus')};
+const bodenplane=(p,it)=>{const w=it.w-.06,l=it.l-.06,nx=Math.max(2,Math.round(w*4)),nz=Math.max(2,Math.round(l*4)),id=(u,v)=>[u,v];surf((u,v)=>[(u-.5)*w,.055+.004*Math.sin(u*w*5+v*3)*Math.sin(v*l*4+u*2),(.5-v)*l],nx,nz,id,tubM,p).castShadow=false;
+ for(const x of[-1,1])surf((u,v)=>[x*(w/2-.03+u*.06),.062,(.5-v)*l],1,1,id,bandM,p).castShadow=false;for(const z of[-1,1])surf((u,v)=>[(u-.5)*w,.062,z*(l/2-.03)+(.5-v)*.06],1,1,id,bandM,p).castShadow=false};
+const makeItem=it=>{const c=byT[it.t];if(!c)return null;const p=new T.Group();c.make(p,it);if(planeAn(it))bodenplane(p,it);if(it.f)faerben(p,it.f);fuse(p);const h=new T.Mesh(new T.BoxGeometry(Math.max(it.w,.5),Math.max(it.h,.3),Math.max(it.l,.5)),hitM);h.position.y=Math.max(it.h,.3)/2;p.add(h);p.userData={it,hit:h};
  if((c.tent||c.lamp)&&lamps.length<5){const l=new T.PointLight(0xffb765,0,c.lamp?22:15,1.6);l.position.set(0,c.lamp?3.8:2.2,c.lamp?.3:0);p.add(l);lamps.push(l);p.userData.lamp=l}
  pose(p);plan.add(p);return p};
 const pose=p=>{const i=p.userData.it;p.position.set(i.x,0,i.z);p.rotation.y=(180-i.r)*Math.PI/180};
@@ -319,5 +322,5 @@ const selM=new T.MeshBasicMaterial({color:0xe2371d,depthTest:false,transparent:t
 const outline=(it,far)=>{while(sel.children.length){sel.children[0].geometry.dispose();sel.remove(sel.children[0])}if(!it)return touch();const t=Math.max(.035,far*.0035),w=it.w/2+.1,l=it.l/2+.1,add=(a,b,x,z)=>{const o=new T.Mesh(new T.BoxGeometry(a,.02,b),selM);o.position.set(x,.08,z);o.renderOrder=9;sel.add(o)};add(w*2,t,0,-l);add(w*2,t,0,l);add(t,l*2,-w,0);add(t,l*2,w,0);const c=new T.Mesh(new T.ConeGeometry(t*4,t*8,3),selM);c.rotation.x=Math.PI/2;c.position.set(0,.08,l+t*6);c.renderOrder=9;sel.add(c);sel.position.set(it.x,0,it.z);sel.rotation.y=(180-it.r)*Math.PI/180;touch()};
 const hand=new T.Group();scene.add(hand);const handles=(P,far)=>{while(hand.children.length){hand.children[0].geometry.dispose();hand.remove(hand.children[0])}if(P)for(let i=0;i<P.length;i+=2){const o=new T.Mesh(new T.SphereGeometry(Math.max(.12,far*.009),16,12),selM);o.position.set(P[i],.15,P[i+1]);o.renderOrder=9;hand.add(o)}touch()};
 const grid=new T.Group(),gl=(n,s,c,o)=>{const q=new T.GridHelper(n*s,n,c,c);q.material.transparent=true;q.material.opacity=o;q.material.depthWrite=false;q.position.y=.02;grid.add(q)};gl(80,1,0xffffff,.22);gl(16,5,0xffffff,.5);grid.visible=false;scene.add(grid);
-window.W3={T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
+window.W3={planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
 }
