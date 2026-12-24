@@ -2,7 +2,8 @@
 {
 const T=THREE;T.ColorManagement.legacyMode=false;
 let seed=7;const R=(a=1,b)=>{seed=(seed*16807)%2147483647;const r=seed/2147483647;return b===undefined?r*a:a+r*(b-a)};
-const view=document.getElementById('view'),ren=new T.WebGLRenderer({antialias:true});
+const view=document.getElementById('view');let ren;
+try{ren=new T.WebGLRenderer({antialias:true})}catch(e){document.getElementById('pstat').textContent='3D nicht verfügbar';const m=document.getElementById('msg');m.textContent='Dieser Browser kann keine 3D-Grafik (WebGL) anzeigen. Öffne die Seite in einem aktuellen Chrome, Firefox oder Safari und schalte die Hardwarebeschleunigung ein.';m.hidden=false;throw e}
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;view.appendChild(ren.domElement);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.05,2500);scene.fog=new T.Fog(0xb8cfe0,180,900);
 const ctl=new T.OrbitControls(cam,ren.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.1,maxDistance:420,minDistance:.1,zoomSpeed:.9,screenSpacePanning:false});
