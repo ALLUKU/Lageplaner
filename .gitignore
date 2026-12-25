@@ -1,3 +1,4 @@
 node_modules/
 .DS_Store
 *.lagerplan.json
+!public/standard.lagerplan.json
