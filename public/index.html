@@ -19,10 +19,11 @@
 <div id="tr"><button id="undo" aria-label="Rückgängig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="redo" aria-label="Wiederholen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
 <div id="north" role="img" aria-label="Kompass"><svg viewBox="0 0 48 48"><g id="needle"><path d="M24 15l5 13h-10z" fill="#b3311d"/><path d="M24 41l5-13h-10z" fill="#8b8468"/><text x="24" y="13" text-anchor="middle" font-size="11" font-weight="700" fill="#23281c">N</text></g></svg></div></div>
 <button id="haut" data-o="skin" title="Zeltplanen ein- oder ausblenden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20L12 5l10 15M2 20h20M12 5v3M12 11c0 4-1.500 7-4 9M12 11c0 4 1.500 7 4 9"/></svg></button>
+<div id="geist" aria-hidden="true" hidden></div>
 <div id="msg" role="status" hidden></div>
 <button id="upd" class="main" hidden>Neue Version da, jetzt laden</button>
 <div id="dock">
-<section class="sheet" id="obj" hidden><div class="cats" id="cats"></div><div class="g" id="cat"></div></section>
+<section class="sheet" id="obj" hidden><div class="cats" id="cats"></div><p id="tip"></p><div class="g" id="cat"></div></section>
 <section class="sheet" id="lin" hidden><h2>Leitung oder Linie wählen, dann Punkte antippen</h2><div class="g" id="ltypes"></div></section>
 <section class="sheet" id="draw" hidden><p><b id="dname"></b> <span id="dlen"></span><br>Tippe die Punkte nacheinander auf den Boden.</p><div class="r"><button id="dback">Punkt zurück</button><button id="dend" class="main">Fertig</button></div></section>
 <section class="sheet" id="mat" hidden><h2>Aufbauplan als PDF</h2><p>Draufsicht im Maßstab, ein Blatt je eingerichtetem Zelt, Positions- und Materialliste.</p><div class="r"><label for="ppap">Papier<select id="ppap"><option value="a4">A4</option><option value="a3">A3</option></select></label><label class="ck" for="pmap"><input type="checkbox" id="pmap" checked> Umgebung zeigen</label></div><div class="r"><button id="ppdf" class="main">PDF erstellen</button><button id="pteil" hidden>PDF teilen</button></div><h2>Materialliste</h2><table><tbody id="mrows"></tbody></table><p id="mnote"></p><button id="mcopy">Liste kopieren</button></section>
@@ -33,7 +34,7 @@
  <details><summary>Umgebung aus Datei laden</summary><ol><li><a id="osm" target="_blank" rel="noopener" href="#">Kartendatei für diesen Ort herunterladen</a> (OpenStreetMap, 600 × 600 m)</li><li>Datei hier laden: <input type="file" id="file" accept=".json,.osm,.xml,application/json,text/xml,application/xml" aria-label="Kartendatei laden"></li></ol></details>
  <h2>Pläne</h2><div class="r"><label for="nm" style="flex:1 1 200px">Name des Plans<input id="nm" autocomplete="off" maxlength="60"></label></div><div class="r"><button id="save" class="main">Speichern</button><button id="copyp">Als Kopie speichern</button><button id="newp">Neuer leerer Plan</button></div><div class="r"><button id="exp">Als Datei sichern</button><button id="imp">Aus Datei öffnen</button><input type="file" id="impf" accept=".json,application/json" aria-label="Plandatei öffnen" hidden></div><div id="plist"></div>
  <h2>Anzeige</h2><div class="r"><button data-o="skin">Zeltplanen</button><button data-o="trees">Bäume</button><button data-o="labels">Namen</button><button data-o="grid">Raster</button></div>
- <div class="r"><label for="snap">Einrasten<select id="snap"><option value="0">aus</option><option value="0.25">0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></label><label for="date">Datum<input type="date" id="date"></label></div>
+ <div class="r"><label for="snap">Einrasten<select id="snap"><option value="0">aus</option><option value="0.25">0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option></select></label><button data-o="mag" style="align-self:flex-end">Magnet</button><label for="date">Datum<input type="date" id="date"></label></div>
  <label for="hour">Uhrzeit <b id="hv"></b><input type="range" id="hour" min="0" max="23.75" step=".25"></label>
  <div id="inst" hidden><h2>App</h2><button id="install">Auf dem Gerät installieren</button></div>
  <h2>Genauigkeit</h2><p>Maße und Gerüst der Lanco-Zelte folgen den Angaben und Stücklisten des Herstellers, Seitenfenster, Tür 2 und Sturmseile sind Zubehör. Partyzelte (4 m breit, Seite 2,00 m, First 3,10 m), Tortuga Thurgau und Gasschränke haben die Maße der Anbieter; das Partyzelt 4 × 2 m und 4 × 10 m ist aus dem 4 × 6 m abgeleitet. Rechne beim Thurgau rundum Platz für die Abspannseile ein. Die Maße des MAN M90 und seines Anhängers sind nach einem Foto geschätzt und lassen sich am Objekt ändern. Alle anderen Objekte haben übliche Richtmaße, miss dein eigenes Material nach. Das Gelände ist eben dargestellt. Gebäude ohne Höhenangabe in der Karte sind mit 7 m angesetzt, Bäume in Waldflächen und der Horizont sind Kulisse. Kartendaten: © OpenStreetMap-Mitwirkende.</p><p id="ver"></p>
@@ -43,6 +44,8 @@
  <div class="r" id="ssize"><label for="sw">Breite m<input type="number" id="sw" min=".2" max="100" step=".1" inputmode="decimal"></label><label for="sl">Länge m<input type="number" id="sl" min=".2" max="100" step=".1" inputmode="decimal"></label><label for="sh" id="shl">Höhe m<input type="number" id="sh" min=".1" max="30" step=".1" inputmode="decimal"></label></div>
  <div class="r" id="spal"><label for="sla" style="flex:2 1 180px">Beladung<select id="sla"></select></label><label for="slg" id="slgl">Lagen<select id="slg"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
  <div class="r" id="szwr"><label for="szw">Zweck<select id="szw"></select></label></div>
+ <div class="r" id="snud"><span class="lb" id="snl">Feinschritt</span><button data-n="-1,0" aria-label="nach links">←</button><button data-n="0,1" aria-label="nach oben">↑</button><button data-n="0,-1" aria-label="nach unten">↓</button><button data-n="1,0" aria-label="nach rechts">→</button></div>
+ <div class="r" id="srolr"><label for="srol" style="flex:2 1 150px">Einrichten als<select id="srol"></select></label><button id="svor" style="align-self:flex-end">Als Vorlage sichern</button></div>
  <div class="r" id="szur"><label for="szu">Gehört zu<select id="szu"></select></label></div>
  <div class="r" id="scol"><span class="lb">Plane</span><button data-f="beige">Beige</button><button data-f="weiss">Weiß</button><button data-f="oliv">Oliv</button><button id="sall">Für alle Zelte</button></div>
  <div class="r"><button id="sfix">Inhalt</button><button id="sdoor">Tür 1</button><button id="sd2">Tür 2</button><button id="swl">Wand links</button><button id="swr">Wand rechts</button><button id="swin">Seitenfenster</button><button id="sguy">Sturmseile</button><button id="shs">Zeltplane ausblenden</button><button id="sbo">Bodenplane</button><button id="sin">Hineingehen</button></div>
@@ -55,6 +58,7 @@
 <script src="js/osm.js"></script>
 <script src="js/store.js"></script>
 <script src="js/pdf.js"></script>
+<script src="js/helfer.js"></script>
 <script src="js/scene.js"></script>
 <script src="js/app.js"></script>
 </body>

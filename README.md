@@ -29,6 +29,7 @@ Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https:/
 | `public/js/scene.js` | 3D-Szene, Himmel und Sonnenstand, alle Objekte |
 | `public/js/app.js` | Bedienung, Plan, Rückgängig |
 | `public/js/osm.js` | Koordinaten und OpenStreetMap-Daten |
+| `public/js/helfer.js` | Zeltvorlagen, Einpassen, Magnet |
 | `public/js/pdf.js` | Aufbauplan als PDF |
 | `public/js/store.js` | Speicher auf dem Gerät (IndexedDB) |
 | `public/js/koeln.js` | eingebaute Umgebung in Köln |

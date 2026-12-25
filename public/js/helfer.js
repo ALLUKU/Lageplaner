@@ -1,0 +1,34 @@
+/* Rechenhilfen ohne 3D: Zeltvorlagen, Einpassen in andere Zeltgrößen, Magnet beim Verschieben.
+   Zeltkoordinaten: u nach rechts, v zur Tür 1, Ursprung in der Zeltmitte; d = Drehung gegenüber dem Zelt. */
+{
+const n2=v=>Math.round(v*100)/100,bog=t=>(180-t.r)*Math.PI/180;
+const rel=(t,x,z)=>{const c=Math.cos(bog(t)),s=Math.sin(bog(t)),p=x-t.x,q=z-t.z;return[p*c-q*s,p*s+q*c]},absp=(t,u,v)=>{const c=Math.cos(bog(t)),s=Math.sin(bog(t));return[n2(t.x+u*c+v*s),n2(t.z-u*s+v*c)]};
+const quer=d=>Math.abs(Math.round(d/90))%2===1,halb=(i,d)=>quer(d)?[i.l/2,i.w/2]:[i.w/2,i.l/2],schief=d=>((d%90)+135)%90-45;
+const ecken=i=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const c=Math.cos(bog(i)),s=Math.sin(bog(i)),x=a*i.w/2,z=b*i.l/2;return[i.x+x*c+z*s,i.z-x*s+z*c]});
+/* Überlappen sich zwei gedrehte Rechtecke um mehr als eps? */
+const trifft=(a,b,eps=.02)=>{const A=ecken(a),B=ecken(b);for(const q of[a,b])for(const w of[bog(q),bog(q)+Math.PI/2]){const x=Math.cos(w),z=-Math.sin(w),p=E=>E.map(e=>e[0]*x+e[1]*z),m=p(A),n=p(B);if(Math.min(Math.max(...m),Math.max(...n))-Math.max(Math.min(...m),Math.min(...n))<=eps)return false}return true};
+
+/* Vorlagen aus dem Plan Köln 2026, geradegerückt: [Kürzel, u, v, d, Zusatz] */
+const reihe=(t,u,V,d,x)=>V.map(v=>[t,u,v,d,x]);
+const VORLAGEN=[
+ {id:'schnippel',n:'Schnippelzelt',t:'sg300',w:5.9,l:6,bo:true,I:[...reihe('btisch',-2.6,[-1.12,1.12],270),...reihe('bbank',-1.1,[-1.12,1.12],270),...reihe('btisch',-.5,[-1.12,1.12],270,{zw:'metall'}),...reihe('btisch',0,[-1.12,1.12],270),['btisch',.5,-1.12,270,{zw:'schnmet'}],['btisch',.5,1.12,270,{zw:'metall'}],...reihe('bbank',1.1,[-1.12,1.12],270),['regalt',2.6,1.12,90,{zw:'lager'}],['btisch',2.6,-1.12,90,{zw:'lager'}]]},
+ {id:'lager',n:'Lagerzelt',t:'sg300',w:5.9,l:6,bo:true,I:[...reihe('pal',-2.3,[-2.3,-1.38,-.46,.46,1.38,2.3],270,{la:'gem',lg:3}),...reihe('pal',0,[-1.38,-.46,.46,1.38],270,{la:'gem',lg:3}),...reihe('pal',2.3,[-2.3,-1.38,-.46,.46,1.38,2.3],270,{la:'gem',lg:3})]},
+ {id:'spuel',n:'Spülzelt',t:'sg50',w:5.6,l:10,bo:true,I:[...reihe('regalt',-2.45,[3.6,1.35,-.9],270,{zw:'lager'}),['pal',-2.3,-3.2,0],['btisch',0,-3.7,0,{zw:'spuel'}],['btisch',0,-2.3,0,{zw:'spuel'}],['btisch',0,.1,90,{zw:'spuel'}],['btisch',2.45,-.8,90,{zw:'spuel'}],['spuele',2.35,-2.9,90],['pal',2.3,1.3,0],['pal',2.3,2.95,0,{la:'mat',lg:3}],['pal',2.3,4.2,0,{la:'mat',lg:3}]]},
+ {id:'koch',n:'Kochzelt',t:'sg300',w:5.9,l:6,bo:false,I:[['regalt',-2.6,-1.12,270,{zw:'gew'}],['btisch',-2.6,1.12,270,{zw:'metall'}],...reihe('btisch',-.55,[-1.12,1.12],90,{zw:'brenn'}),...reihe('kocher',1.15,[-1.65,-.55,.55,1.65],0),...reihe('regalt',2.6,[-1.12,1.12],90,{zw:'gew'}),['feuer',1.4,2.7,0]]}];
+
+/* Vorlage auf ein Zelt t übertragen: Wandabstände bleiben, was nicht passt oder sich überschneidet, entfällt */
+const passe=(V,t,byT)=>{const da=[],weg=[];for(const[k,u0,v0,d,x]of V.I){const c=byT[k];if(!c)continue;const i={t:k,w:c.w,l:c.l,h:c.h,...(x||{})},[a,b]=halb(i,d),raus=Math.abs(u0)>V.w/2||Math.abs(v0)>V.l/2,an=(p,h,A,B,rand)=>Math.abs(p)+h>A/2-rand?Math.sign(p)*(B/2-(A/2-Math.abs(p))):B<A?p*B/A:p,u=an(u0,a,V.w,t.w,.6),v=an(v0,b,V.l,t.l,.35);
+ [i.x,i.z]=absp(t,u,v);i.r=((t.r+d)%360+360)%360;if(!raus&&(Math.abs(u)+a>t.w/2+.02||Math.abs(v)+b>t.l/2+.02||da.some(q=>trifft(q,i,.04)))){weg.push(i);continue}if(raus)i.raus=true;da.push(i)}return{da,weg}};
+
+/* Magnet: richtet i an Zelt oder Nachbar aus und setzt es bündig an Kanten, Wände und Fluchten.
+   N = mögliche Nachbarn, zelt = Zelt unter dem Punkt, fang = Fangweite in m, raster = Schritt ohne Treffer, voll = immer gerade zum Zelt drehen */
+const magnet=(i,x,z,N,{zelt,fang=.2,raster=.05,voll}={})=>{const nah=N.map(n=>[Math.hypot(n.x-x,n.z-z)-Math.max(n.w,n.l)/2-Math.max(i.w,i.l)/2,n]).filter(q=>q[0]<1).sort((a,b)=>a[0]-b[0]),F=zelt||nah[0]?.[1];if(!F)return null;
+ let r=i.r;const s=schief(r-F.r);if(voll||Math.abs(s)<=12)r=((r-s)%360+360)%360;else return null;
+ let[u,v]=rel(F,x,z);const[a,b]=halb(i,r-F.r),L=nah.map(q=>q[1]).filter(n=>Math.abs(schief(n.r-F.r))<=1.5).map(n=>[n,...rel(F,n.x,n.z),...halb(n,n.r-F.r)]),an=new Set();
+ const fange=(p,h,q,g,k,m,wand)=>{let best=null;const C=(w,extra,n)=>{const e=Math.abs(w-p)+extra;if(Math.abs(w-p)<=fang&&(!best||e<best[0]))best=[e,w,n]};for(const e of L){const nk=e[k],nm=e[m],hk=e[k+2],hm=e[m+2],sp=Math.abs(q-nm)-g-hm;if(sp<.3){C(nk+hk+h,0,e[0]);C(nk-hk-h,0,e[0])}if(sp<1.2&&sp>-.05){C(nk+hk-h,.04,e[0]);C(nk-hk+h,.04,e[0]);C(nk,.05,e[0])}}
+  if(wand&&Math.abs(p)<=wand/2)for(const s of[-1,1])C(s*(wand/2-h-.06),.01,null);if(!best)return raster?Math.round(p/raster)*raster:p;if(best[2])an.add(best[2]);return best[1]};
+ u=fange(u,a,v,b,1,2,zelt?.w);v=fange(v,b,u,a,2,1,zelt?.l);
+ for(let k=0;k<3;k++){const t=L.find(([,p,q,c,d])=>a+c-Math.abs(u-p)>.01&&b+d-Math.abs(v-q)>.01);if(!t)break;const[n,p,q,c,d]=t,ou=a+c-Math.abs(u-p),ov=b+d-Math.abs(v-q);if(Math.min(ou,ov)>.35)break;if(ou<=ov)u+=(u<p?-1:1)*ou;else v+=(v<q?-1:1)*ov;an.add(n)}
+ const[X,Z]=absp(F,u,v);return{x:X,z:Z,r,an:[...an]}};
+globalThis.HELF={rel,absp,trifft,passe,magnet,VORLAGEN,halb};
+}
