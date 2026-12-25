@@ -17,7 +17,9 @@ const drawItem=i=>{const o=meshes.get(i.id);if(o)W.kill(o);meshes.delete(i.id);c
 const drawLine=l=>{const o=lines.get(l.id);if(o)W.dispose(o);lines.set(l.id,W.makeLine(l,mode==='plan'))};
 const light=()=>{const n=P.items.length||1,cx=P.items.reduce((s,i)=>s+i.x,0)/n,cz=P.items.reduce((s,i)=>s+i.z,0)/n;const[y,m,d]=P.date.split('-').map(Number),h=Math.floor(P.hour);W.setSun(new Date(y,m-1,d,h,Math.round((P.hour-h)*60)).getTime(),P.lat,P.lon,cx,cz);$('hv').textContent=h+':'+String(Math.round((P.hour-h)*60)).padStart(2,'0')+' Uhr'};
 const redraw=()=>{for(const o of meshes.values())W.kill(o);for(const o of lines.values())W.dispose(o);meshes.clear();lines.clear();P.items.forEach(drawItem);P.lines.forEach(drawLine);settle()};
-const settle=()=>{W.mow(P.items);light();mark();if(sheet==='mat')matList()};
+/* Weihnachtsbaum im Grüngürtel, zwischen den Zelten des Standardplans. Weicht, sobald dort etwas steht; „Bäume“ blendet ihn mit aus */
+const weihnacht=()=>{const[dx,dz]=kOff(),x=-4.5+dx,z=-9.5+dz,b={x,z,r:0,w:3,l:3};W.baum(x,z,builtin()&&opt.trees&&!P.items.some(i=>byT[i.t]&&byT[i.t].cat!=='Boden'&&trifft(i,b)))};
+const settle=()=>{weihnacht();W.mow(P.items);light();mark();if(sheet==='mat')matList()};
 const find=()=>sel&&(P.items.find(i=>i.id===sel)||P.lines.find(l=>l.id===sel)),isLine=o=>!!(o&&o.p);
 /* ---------- Zelt mit Inhalt: Was mit seiner Mitte im Zelt steht oder ihm zugeordnet ist (zu), geht beim Verschieben und Drehen mit.
    Die Gruppe wird beim Auswählen festgehalten, damit ein Zelt unterwegs nichts Fremdes einsammelt; Lagen sind relativ zum Zelt gespeichert. ---------- */
@@ -196,7 +198,7 @@ $('impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 /* ---------- Anzeige-Schalter ---------- */
 opt.eigen=ls.get('lager.eigen')!=='0';
 const opts=()=>{document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',opt[b.dataset.o]));$('haut').setAttribute('aria-label',opt.skin?'Alle Zeltplanen ausblenden':'Alle Zeltplanen zeigen')};
-document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;opt[o]=!opt[o];if(o==='eigen')ls.set('lager.eigen',opt.eigen?'1':'0');if(o==='skin')W.showSkin(opt.skin);if(o==='trees')W.showTrees(opt.trees);W.grid.visible=mode==='plan'||opt.grid;if(o==='skin')say(opt.skin?'Zeltplanen sichtbar':'Alle Zeltplanen ausgeblendet',1800);opts();W.touch()});opts();
+document.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=b.dataset.o;opt[o]=!opt[o];if(o==='eigen')ls.set('lager.eigen',opt.eigen?'1':'0');if(o==='skin')W.showSkin(opt.skin);if(o==='trees'){W.showTrees(opt.trees);weihnacht()}W.grid.visible=mode==='plan'||opt.grid;if(o==='skin')say(opt.skin?'Zeltplanen sichtbar':'Alle Zeltplanen ausgeblendet',1800);opts();W.touch()});opts();
 $('snap').value='0.25';$('snap').onchange=e=>opt.snap=+e.target.value;
 $('hour').oninput=e=>{P.hour=+e.target.value;light()};$('hour').onchange=()=>{saved=false;keep()};$('date').onchange=e=>{if(!e.target.value)return;P.date=e.target.value;saved=false;light();keep()};
 
