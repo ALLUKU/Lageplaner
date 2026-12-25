@@ -1,5 +1,5 @@
 import test from'node:test';import assert from'node:assert/strict';
-await import('../public/js/pdf.js');const{build,width}=globalThis.PLAN;
+await import('../public/js/helfer.js');await import('../public/js/pdf.js');const{build,width}=globalThis.PLAN;
 const byT={zelt:{name:'Zelt',cat:'Zelte',tent:1},tisch:{name:'Tisch',cat:'Möbel'}},LT={trink:{name:'Trinkwasser',c:0x1f6fd0}};
 const mache=(items,o={})=>Buffer.from(build({plan:{name:'Prüfung (Süd) ',lat:48.3,lon:10.9,items,lines:[{t:'trink',p:[0,0,5,5]}]},byT,LT,name:i=>byT[i.t].name,liste:[['Tisch','1 Stück']],umgebung:null,planeAn:()=>false,papier:'a4',heute:'01.01.2027',...o})).toString('latin1');
 const zelt={id:'z',t:'zelt',x:0,z:0,r:180,w:5.9,l:6,h:3},tisch=(k,x=0)=>({id:'t'+k,t:'tisch',x,z:1,r:90,w:2.2,l:.5,h:.8});

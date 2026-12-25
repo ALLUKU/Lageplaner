@@ -30,5 +30,8 @@ const magnet=(i,x,z,N,{zelt,fang=.2,raster=.05,voll}={})=>{const nah=N.map(n=>[M
  u=fange(u,a,v,b,1,2,zelt?.w);v=fange(v,b,u,a,2,1,zelt?.l);
  for(let k=0;k<3;k++){const t=L.find(([,p,q,c,d])=>a+c-Math.abs(u-p)>.01&&b+d-Math.abs(v-q)>.01);if(!t)break;const[n,p,q,c,d]=t,ou=a+c-Math.abs(u-p),ov=b+d-Math.abs(v-q);if(Math.min(ou,ov)>.35)break;if(ou<=ov)u+=(u<p?-1:1)*ou;else v+=(v<q?-1:1)*ov;an.add(n)}
  const[X,Z]=absp(F,u,v);return{x:X,z:Z,r,an:[...an]}};
-globalThis.HELF={rel,absp,trifft,passe,magnet,VORLAGEN,halb};
+/* Partyzelt: Seitenwand je 2-m-Feld. wl/wr=false = ganze Seite weg, ws = einzelne fehlende Felder ('l0' … 'r4'), Feld 0 liegt an Tür 2 */
+const felder=i=>Math.max(1,Math.round(i.l/2)),wandAus=(i,s,k)=>i['w'+s]===false||!!i.ws?.includes(s+k);
+const wandSetzen=(i,s,k)=>{const n=felder(i),alle=[...Array(n).keys()],aus=new Set(alle.filter(q=>wandAus(i,s,q)));aus.has(k)?aus.delete(k):aus.add(k);const rest=(i.ws||[]).filter(q=>q[0]!==s);delete i['w'+s];if(aus.size===n)i['w'+s]=false;else rest.push(...[...aus].sort().map(q=>s+q));if(rest.length)i.ws=rest;else delete i.ws};
+globalThis.HELF={felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
 }

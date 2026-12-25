@@ -161,7 +161,7 @@ const party=(p,it)=>{const W=it.w,L=it.l,E=2,F=3.1,hb=W/2,n=Math.max(1,Math.roun
  /* Seitenwände, je Feld eine Bahn mit Fenster 1,40 × 1,30 m */
  for(const[q,off]of[[-1,it.wl===false],[1,it.wr===false]]){if(off){for(const g of[-1,1])S((u,v)=>[q*(hb+.01+.02*Math.sin(u*25)),v*E,g*(L/2-.02-u*.16)],10,3);continue}
   const X=(z,y,o=0)=>[q*(hb-.012*zf(z)*Math.sin(y/E*Math.PI)+o),y,z],R0=(a,b,c,d,m=pvcW,o=0)=>S((u,v)=>X(a+(b-a)*u,c+(d-c)*v,o),6,4,m);
-  for(let i=0;i<n;i++){const a=-L/2+i*bay,b=a+bay,c=(a+b)/2;if(it.win===false)R0(a,b,.01,E);else{const w0=c-.7,w1=c+.7,y0=.52,y1=1.82;R0(a,w0,.01,E);R0(w1,b,.01,E);R0(w0,w1,.01,y0);R0(w0,w1,y1,E);R0(w0,w1,y0,y1,clearM).castShadow=false;for(const y of[y0+.43,y0+.87])R0(w0,w1,y-.03,y+.03,pvcW,.003);for(const z of[c-.24,c+.24])R0(z-.03,z+.03,y0,y1,pvcW,.003)}R0(a-.012,a+.012,.01,E,pvcS,.004)}}
+  for(let i=0;i<n;i++){if(HELF.wandAus(it,q<0?'l':'r',i))continue;const a=-L/2+i*bay,b=a+bay,c=(a+b)/2;if(it.win===false)R0(a,b,.01,E);else{const w0=c-.7,w1=c+.7,y0=.52,y1=1.82;R0(a,w0,.01,E);R0(w1,b,.01,E);R0(w0,w1,.01,y0);R0(w0,w1,y1,E);R0(w0,w1,y0,y1,clearM).castShadow=false;for(const y of[y0+.43,y0+.87])R0(w0,w1,y-.03,y+.03,pvcW,.003);for(const z of[c-.24,c+.24])R0(z-.03,z+.03,y0,y1,pvcW,.003)}R0(a-.012,a+.012,.01,E,pvcS,.004)}}
  /* Giebel: vorn Tür 2,80 m, hinten 1,20 m */
  const top=x=>E+(F-E)*(1-Math.abs(x)/hb);
  for(const[g,dw,o,weg]of[[1,1.4,it.open!==false,it.g1===false],[-1,.6,it.d2==='auf',it.d2==='weg']])for(const q of[-1,1]){const z=g*(L/2);if(weg){S((u,v)=>[q*(hb-.01-u*.17*(1-.3*Math.exp(-((v-.55)**2)*40))),.01+E*.99*v,z+g*.02*Math.sin(u*22)],10,8);continue}S((u,v)=>{const x=dw+(hb-dw)*u;return[q*x,.01+(E-.01)*v,z]},4,4);S((u,v)=>{const x=hb*u;return[q*x,E-.02+(top(x)-E+.02)*v,z]},8,4);
