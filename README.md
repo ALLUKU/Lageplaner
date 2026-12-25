@@ -32,6 +32,7 @@ Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https:/
 | `public/js/helfer.js` | Zeltvorlagen, Einpassen, Magnet |
 | `public/js/pdf.js` | Aufbauplan als PDF |
 | `public/js/store.js` | Speicher auf dem Gerät (IndexedDB) |
+| `public/standard.lagerplan.json` | Plan, den neue Besucher sehen. Zum Ändern in der App „Als Datei sichern“ und die Datei unter diesem Namen ersetzen |
 | `public/js/koeln.js` | eingebaute Umgebung in Köln |
 | `public/sw.js` | Offline-Betrieb |
 
