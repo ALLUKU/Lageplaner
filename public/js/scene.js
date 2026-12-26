@@ -24,7 +24,7 @@ const dispose=g=>{g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geom
    deshalb bleibt die Innenseite der Dächer schneefrei. sn.value 0 = kein Schnee, k = Deckkraft ---------- */
 const sn={value:0},beschneit=(m,k=1,a=.4,b=.68)=>{const alt=m.onBeforeCompile,key=[k,a,b].join()+alt.toString();m.onBeforeCompile=(s,r)=>{alt.call(m,s,r);s.uniforms.sn=sn;s.fragmentShader='uniform float sn;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  float sl=sn*${k.toFixed(2)}*smoothstep(${a.toFixed(2)},${b.toFixed(2)},dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.95),sl);totalEmissiveRadiance*=1.-.75*sl;`)};m.customProgramCacheKey=()=>'schnee'+key;return m};
-const DRAUSSEN=new Set(['kuehl','wc','gass2','box']),schneeM=new Map(),mitSchnee=m=>{if(Array.isArray(m)||m.transparent||m===hitM)return m;let c=schneeM.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;beschneit(c);schneeM.set(m,c)}return c};
+const DRAUSSEN=new Set(['kuehl','wc','tonne','gass2','box']),schneeM=new Map(),mitSchnee=m=>{if(Array.isArray(m)||m.transparent||m===hitM)return m;let c=schneeM.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;beschneit(c);schneeM.set(m,c)}return c};
 
 /* ---------- Boden ---------- */
 const G=860,N=2048,k=N/G,[dc,d2]=cnv(512);d2.fillStyle='#808080';d2.fillRect(0,0,512,512);
@@ -346,12 +346,19 @@ const spueltisch=p=>{legs(p,steel,1.4,.88,.7);const x=-.35;box(p,steel,.62,.03,.
 const schlauchB=mat(0x2f6fb5,.6),erhitzer=p=>{const z=.205;auf(p,0,-.115,q=>{q.rotation.y=Math.PI;roll(q,{w:.72,l:.82,h:1.65})});for(const y of[.84,1.32])box(p,steel,.62,.035,.02,0,y,z+.1);
  box(p,white,.38,.62,.17,0,.78,z+.195);box(p,dark,.2,.07,.004,0,1.12,z+.281);box(p,inox,.3,.03,.12,0,1.4,z+.195);for(let i=0;i<5;i++)box(p,dark,.24,.006,.003,0,1.3+i*.016,z+.281);for(const x of[-.09,.09])cyl(p,dark,.022,.022,.022,x,.92,z+.29,16).rotation.x=Math.PI/2;
  let k=0;for(const[x,m]of[[-.12,schlauchB],[0,orange],[.12,red]]){tube([x,.72,z+.195],[x,.79,z+.195],.012,messM,p,8);tube([x,.72,z+.195],[x*1.5,.3,z+.2],.012,m,p,8);tube([x*1.5,.3,z+.2],[x*2.2,.012,z+.12-.02*k++],.012,m,p,8)}};
-/* Handwaschbecken aus dem Baumarkt auf zwei Klappböcken, darunter eine Baustoffwanne für das Abwasser */
-const keramM=mat(0xf4f4f1,.25,{side:T.DoubleSide}),handbecken=p=>{for(const q of[-1,1]){const x=q*.36;box(p,wd,.06,.05,.66,x,.7,0);for(const s of[-1,1])for(const z of[-.27,.27])latte(p,wd,[x+s*.13,0,z],[x+s*.015,.72,z],.03,.045);for(const s of[-1,1])box(p,wd2,.02,.05,.5,x+s*.095,.2,0);tube([x-.09,.24,.27],[x+.09,.24,.27],.005,steel,p,5)}
+/* Metallwaschbecken auf zwei Klappböcken, darunter eine Baustoffwanne für das Abwasser */
+const handbecken=p=>{for(const q of[-1,1]){const x=q*.36;box(p,wd,.06,.05,.66,x,.7,0);for(const s of[-1,1])for(const z of[-.27,.27])latte(p,wd,[x+s*.13,0,z],[x+s*.015,.72,z],.03,.045);for(const s of[-1,1])box(p,wd2,.02,.05,.5,x+s*.095,.2,0);tube([x-.09,.24,.27],[x+.09,.24,.27],.005,steel,p,5)}
  for(const z of[-.25,.25])box(p,wd2,.96,.03,.08,0,.75,z);
- const Y=.79,a=.29,b=.225,F=(k,y)=>(u=>[Math.sign(Math.cos(u))*Math.abs(Math.cos(u))**.55*a*k,Y+y,Math.sign(Math.sin(u))*Math.abs(Math.sin(u))**.55*b*k]),R=[F(.45,-.09),F(.85,-.03),F(1,.1),F(1,.13),F(.86,.13),F(.76,.04),F(.4,-.02),F(.001,-.025)];surf((u,v)=>{const t=v*(R.length-1),i=Math.min(R.length-2,Math.floor(t)),f=t-i,A=R[i](u*6.2832),B=R[i+1](u*6.2832);return A.map((q,k)=>q+(B[k]-q)*f)},32,14,(u,v)=>[u,v],keramM,p);
- box(p,keramM,.5,.045,.1,0,Y+.09,-.2);tube([0,Y+.13,-.2],[0,Y+.24,-.2],.014,silberM,p,10);tube([0,Y+.24,-.2],[0,Y+.22,-.07],.011,silberM,p,10);tube([0,Y+.25,-.2],[0,Y+.275,-.12],.007,silberM,p,8);cyl(p,dark,.022,.022,.004,0,Y-.022,0,14);tube([0,Y-.08,0],[0,.2,0],.02,white,p,10);tube([.03,Y+.1,-.24],[.2,.02,-.33],.01,schlauchB,p,8);
+ /* Edelstahl: Becken links, Ablage mit Rillen rechts, Hahn hinten */
+ const Y=.78,H=.17,x=-.225,t=.012;for(const z of[-1,1]){box(p,steel,.94,H,t,0,Y,z*.244);box(p,inox,.96,.014,.035,0,Y+H,z*.24)}for(const u of[-.464,-.0,.464]){box(p,steel,t,H,.476,u,Y,0);box(p,inox,.03,.014,.5,u,Y+H,0)}
+ box(p,inox,.45,t,.476,x,Y,0);box(p,inox,.46,.012,.476,.235,Y+H,0);for(let i=0;i<7;i++)box(p,steel,.36,.005,.01,.235,Y+H+.012,-.18+i*.06);box(p,inox,.96,.05,.012,0,Y+H,-.25);
+ tube([x,Y+H,-.215],[x,Y+H+.2,-.215],.013,silberM,p,10);tube([x,Y+H+.2,-.215],[x,Y+H+.18,-.05],.011,silberM,p,10);tube([x+.05,Y+H+.03,-.215],[x+.1,Y+H+.05,-.2],.008,silberM,p,8);cyl(p,dark,.024,.024,.004,x,Y+t,0,14);tube([x,Y,0],[x+.12,.5,0],.02,white,p,10);tube([x+.12,.5,0],[x+.12,.2,0],.02,white,p,10);tube([x+.03,Y+.1,-.25],[.2,.02,-.33],.01,schlauchB,p,8);
  auf(p,0,0,g=>{g.rotation.y=Math.PI/2;wanne(g,0,0,.56,.38,.28,tubD)})},tubD=mat(0x1d1f21,.75,{side:T.DoubleSide});
+/* Mülltonne 240 l auf zwei Rädern: Rumpf dunkel, die Farbe zeigt die Sorte */
+const MUELL={misch:['Gemischt (schwarz)',mat(0x222426,.6)],bio:['Bio (braun)',mat(0x6b4325,.65)],plastik:['Plastik (gelb)',mat(0xf0c419,.55)],papier:['Papier (blau)',mat(0x1f5fb0,.55)]};
+const tonne=(p,it)=>{const m=(MUELL[it.mu]||MUELL.misch)[1],E=[[.4,.46,.06],[.5,.6,.94]],P=[],I=[];for(const[w,l,y]of E)for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])P.push([a*w/2,y,b*l/2+(y>.5?0:.03)]);
+ for(let k=0;k<4;k++)surf((u,v)=>{const A=P[k],B=P[(k+1)%4],C=P[k+4],D=P[(k+1)%4+4];return[0,1,2].map(q=>(A[q]*(1-u)+B[q]*u)*(1-v)+(C[q]*(1-u)+D[q]*u)*v)},1,1,(u,v)=>[u,v],m2s(m),p);
+ box(p,m,.4,.02,.46,0,.06,.03);box(p,m,.55,.045,.65,0,.925,0);const d=box(p,m,.57,.035,.66,0,.985,.0);d.rotation.x=.05;box(p,m,.3,.03,.5,0,1.015,.01).rotation.x=.05;tube([-.2,1,-.35],[.2,1,-.35],.014,m,p,8);for(const q of[-1,1]){tube([q*.2,.95,-.31],[q*.2,1,-.35],.014,m,p,8);const r=cyl(p,dark,.1,.1,.05,0,0,0,20);r.rotation.z=Math.PI/2;r.position.set(q*.24,.1,-.24);box(p,m,.012,.7,.03,q*.232,.16,.02)}tube([-.24,.1,-.24],[.24,.1,-.24],.012,steel,p,8)},doppelt=new Map(),m2s=m=>{let c=doppelt.get(m);if(!c){c=m.clone();c.side=T.DoubleSide;doppelt.set(m,c)}return c};
 /* Gasflasche 11 kg mit Kragen */
 const gas11=p=>{cyl(p,red,.125,.125,.03,0,0,0,24);cyl(p,red,.15,.15,.38,0,.03,0,28);cyl(p,red,.15,.06,.07,0,.41,0,28);cyl(p,messM,.02,.02,.06,0,.48,0,12);tube([0,.525,0],[.05,.525,0],.012,messM,p,8);cyl(p,dark,.025,.025,.015,0,.54,0,14);const g=new T.CylinderGeometry(.085,.085,.12,24,1,true,.5,5.3);mesh(g,kragM,p).position.y=.53},kragM=mat(0xb93322,.6,{side:T.DoubleSide});
 /* Klappbares Handwaschbecken nach Foto: zwei Holzböcke mit Drehbolzen, Hahnbalken mit Ablage, Plane als Rinne zwischen zwei Stangen */
@@ -412,7 +419,7 @@ const C=[
  ['Wasser','stand','Hydrant mit Standrohr',.5,.5,1.1,p=>{cyl(p,dark,.2,.2,.03);cyl(p,red,.04,.04,.95);tube([-.18,.85,0],[.18,.85,0],.035,red,p);for(const s of[-1,1])cyl(p,steel,.03,.03,.09,s*.18,.86,0)}],
  ['Wasser','zapf','Zapfstelle, 4 Hähne',1.2,.6,1.2,p=>{legs(p,steel,1.2,.75,.6);box(p,steel,1.2,.12,.6,0,.68,0);tube([-.6,1.1,-.1],[.6,1.1,-.1],.025,blue,p);for(let i=0;i<4;i++)tube([-.45+i*.3,1.1,-.1],[-.45+i*.3,1,.05],.015,steel,p);for(const s of[-1,1])tube([s*.55,.75,-.1],[s*.55,1.1,-.1],.02,steel,p)},{alt:1}],
  ['Wasser','warm','Durchlauferhitzer am Rollwagen',.72,1.05,1.65,erhitzer],
- ['Wasser','hwb','Handwaschbecken auf Klappböcken',.98,.7,1.06,handbecken],
+ ['Wasser','hwb','Handwaschbecken Metall, Ablage rechts, auf Klappböcken',.98,.7,1.15,handbecken],
  ['Wasser','klapp','Klapp-Handwaschbecken, 3 Hähne',1.7,.95,1.42,klappbecken],
  ['Wasser','pump','Abwasserpumpe in Baustoffwanne',.79,.5,.5,p=>{wanne(p,0,0,.75,.46,.32);cyl(p,blue,.085,.095,.2,-.12,.03,0,20);cyl(p,dark,.09,.09,.03,-.12,.02,0,20);cyl(p,dark,.06,.085,.05,-.12,.23,0,20);tube([-.17,.28,0],[-.07,.28,0],.012,dark,p);const h=(L,r,m)=>{for(let i=1;i<L.length;i++)tube(L[i-1],L[i],r,m,p,10)};h([[-.03,.08,0],[.03,.12,0],[.05,.4,0],[.12,.47,0],[.24,.47,0],[.36,.38,0],[.42,.2,0],[.43,.03,0]],.022,mat(0x8a6a3c,.7));h([[-.12,.28,.03],[-.16,.42,.12],[-.2,.37,.24],[-.22,.02,.28]],.007,dark);const o=mesh(new T.SphereGeometry(.045,14,10),orange,p);o.position.set(.12,.21,.1)}],
  ['Wasser','fett','Fettabscheider',.9,.6,.6,p=>{box(p,mat(0x6a6f66),.9,.55,.6);box(p,steel,.86,.04,.56,0,.55,0)}],
@@ -424,6 +431,7 @@ const C=[
  ['Gas','gass2','Gasschrank, 2 Flaschen',.835,.4,1.485,gasschrank,{kind:'schrank'}],
  ['Gas','gas','Gasflasche 33 kg',.32,.32,1.3,p=>flasche(p)],
  ['Platz','wc','Mobiltoilette',1.1,1.1,2.3,p=>{box(p,blue,1.1,2.1,1.1);box(p,white,1.12,.12,1.12,0,2.1,0);box(p,white,.75,1.9,.02,0,.1,.555);box(p,dark,.05,.12,.03,.28,1,.57)}],
+ ['Platz','tonne','Mülltonne 240 l',.58,.74,1.07,tonne,{mu:1}],
  ['Platz','muell','Müllcontainer 1100 l',1.37,1.1,1.45,p=>{box(p,dark,1.37,1.05,1.05,0,.2,0);box(p,green,1.4,.18,1.1,0,1.25,0);for(const x of[-.55,.55])for(const z of[-.4,.4])wheel(p,x,z,.1)}],
  ['Platz','feuer','Feuerlöscher',.3,.3,1,p=>{tube([0,0,0],[0,1,0],.02,steel,p);cyl(p,red,.08,.08,.45,0,.3,.1,16);cyl(p,dark,.03,.03,.1,0,.75,.1,10)}],
  ['Fahrzeuge','m90','MAN M90 14.232',2.5,9.75,3.95,m90,{size:1,high:1}],
@@ -484,5 +492,5 @@ const xmasL=new T.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc65a,emissiv
 const baum=(x,z,an)=>{if(xmas.visible===an&&xmas.position.x===x&&xmas.position.z===z)return;xmas.position.set(x,0,z);xmas.visible=an;shadow()};
 for(const m of new Set([skinM,pvcW,cotM,pavM,...Object.values(FARBE).flatMap(q=>[...q.values()])]))beschneit(m);beschneit(gm,.93,.1,.5);beschneit(farM,.95,.1,.5);beschneit(roofM);beschneit(leafM,.8,.05,.7);
 const schnee=an=>{sn.value=an?1:0;grass.visible=!an;touch()};
-window.W3={schnee,baum,FUELLUNG,LADUNG,lagen,palH,SCHNELL:[{cat:'Lager',t:'pal',name:'Palette mit Materialboxen',def:{la:'mat',lg:3}},{cat:'Lager',t:'pal',name:'Palette mit grünen Gemüsekisten',def:{la:'gem',lg:4}},{cat:'Lager',t:'pal',name:'Palette gemischt',def:{la:'mix',lg:4}},{cat:'Lager',t:'pal',name:'Palette mit 25-kg-Säcken',def:{la:'s25',lg:5}}],ZWECK,zweckOk,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
+window.W3={schnee,baum,MUELL,FUELLUNG,LADUNG,lagen,palH,SCHNELL:[{cat:'Lager',t:'pal',name:'Palette mit Materialboxen',def:{la:'mat',lg:3}},{cat:'Lager',t:'pal',name:'Palette mit grünen Gemüsekisten',def:{la:'gem',lg:4}},{cat:'Lager',t:'pal',name:'Palette gemischt',def:{la:'mix',lg:4}},{cat:'Lager',t:'pal',name:'Palette mit 25-kg-Säcken',def:{la:'s25',lg:5}}],ZWECK,zweckOk,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
 }
