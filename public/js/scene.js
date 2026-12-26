@@ -456,7 +456,7 @@ const C=[
  ['Platz','box','Eigenes Objekt',2,2,2,(p,i)=>box(p,custom,i.w,i.h,i.l),{size:1,high:1}]
 ].map(([cat,t,name,w,l,h,make,o={}])=>({cat,t,name,w,l,h,make,...o})),byT=Object.fromEntries(C.map(c=>[c.t,c]));
 
-const LT={trink:{name:'Trinkwasser',c:0x1f6fd0},warm:{name:'Warmwasser',c:0xd0362a},abw:{name:'Abwasser',c:0x6b5a3e},strom:{name:'Stromkabel',c:0xf08a1c},gas:{name:'Gasleitung',c:0xe8cf2a},zaun:{name:'Bauzaun',c:0x8d9598},weg:{name:'Weg 3,5 m breit',c:0xe9dfc4},mass:{name:'Maßlinie',c:0xc02f18}};
+const LT={trink:{name:'Trinkwasser',c:0x1f6fd0},warm:{name:'Warmwasser',c:0xd0362a},abw:{name:'Abwasser',c:0x6b5a3e},ein:{name:'Strom einphasig 230 V',c:0x2b2f36},dreh:{name:'Drehstrom 400 V',c:0x7a35c0},strom:{name:'Stromkabel ohne Angabe',c:0xf08a1c,alt:1},gas:{name:'Gasleitung',c:0xe8cf2a},zaun:{name:'Bauzaun',c:0x8d9598},weg:{name:'Weg 3,5 m breit',c:0xe9dfc4},mass:{name:'Maßlinie',c:0xc02f18}};
 for(const q of Object.values(LT))q.m=mat(q.c,.6);LT.zaun.f=mat(0x3a3f40,.7);LT.weg.m.transparent=true;LT.weg.m.opacity=.6;LT.weg.m.polygonOffset=true;LT.weg.m.polygonOffsetFactor=-2;
 
 const plan=new T.Group();scene.add(plan);
@@ -480,6 +480,10 @@ const len=P=>{let s=0;for(let i=2;i<P.length;i+=2)s+=Math.hypot(P[i]-P[i-2],P[i+
 const mitteH=f=>f>1?.13:.045,muffe=(p,m,x,z,w,f)=>{const g=new T.Group();g.position.set(x,mitteH(f),z);g.rotation.y=w;p.add(g);return(a,b,r,q=m)=>tube([0,0,a*f],[0,0,b*f],r*f,q,g,14)};
 const yStueck=(p,m,x,z,w0,w1,f)=>{const a=muffe(p,m,x,z,w0,f),b=muffe(p,m,x,z,w1,f);a(-.17,.17,.062);for(const s of[-1,1])a(s*.13,s*.18,.076,steel);b(0,.19,.062);b(.15,.2,.076,steel)};
 const hahn=(p,x,z,w,f)=>{const a=muffe(p,messM,x,z,w,f);a(-.12,.12,.06);for(const s of[-1,1])a(s*.09,s*.14,.078);const g=new T.Group();g.position.set(x,0,z);g.rotation.y=w;p.add(g);const k=mesh(new T.SphereGeometry(.082*f,14,10),messM,g);k.position.y=mitteH(f);cyl(g,steel,.018*f,.018*f,.07*f,0,.115*f,0,10);box(g,red,.05*f,.022*f,.26*f,0,.18*f,.09*f)};
+/* Mehrfachstecker längs des Kabels: 230 V weiße Leiste mit Schaltern und vier Dosen, 400 V schwarzer Block mit drei roten CEE-Dosen */
+const stecker=(p,t,x,z,w,f)=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=w;p.add(g);const y=f>1?.27:.1;if(t==='dreh'){box(g,deckM,.17*f,y+.02*f,.4*f);for(const q of[-.13,0,.13]){cyl(g,red,.05*f,.05*f,.03*f,0,y+.02*f,q*f,16);cyl(g,dark,.034*f,.034*f,.006*f,0,y+.05*f,q*f,14)}}
+ else{box(g,white,.12*f,y,.44*f);box(g,red,.05*f,.012*f,.035*f,0,y,-.185*f);for(const q of[-.11,-.01,.09,.19]){cyl(g,greyM,.043*f,.043*f,.004*f,0,y,(q-.02)*f,16);cyl(g,dark,.032*f,.032*f,.004*f,0,y+.003*f,(q-.02)*f,14)}}};
+const STROM=new Set(['ein','dreh','strom']);
 const makeLine=(ln,fat,W0=[])=>{const q=LT[ln.t],g=new T.Group(),P=ln.p;g.userData={ln};if(!q)return g;
  for(let i=2;i<P.length;i+=2){const a=[P[i-2],P[i-1]],b=[P[i],P[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.01)continue;const an=Math.atan2(b[0]-a[0],b[1]-a[1]),cx=(a[0]+b[0])/2,cz=(a[1]+b[1])/2;
   if(ln.t==='weg'){const o=mesh(new T.PlaneGeometry(3.5,l+(i<P.length-2?1:0)),q.m,g,false);o.rotation.set(-Math.PI/2,0,an);o.position.set(cx,.03+i*.0004,cz)}
@@ -487,8 +491,8 @@ const makeLine=(ln,fat,W0=[])=>{const q=LT[ln.t],g=new T.Group(),P=ln.p;g.userDa
    if(fat)tube([a[0],.16,a[1]],[b[0],.16,b[1]],.13,LT.zaun.f,g,6)}
   else{const r=fat?.13:ln.t==='mass'?.025:.045,y=ln.t==='mass'?.12:r;tube([a[0],y,a[1]],[b[0],y,b[1]],r,q.m,g,8);if(i<P.length-2||ln.t==='mass'){const s=mesh(new T.SphereGeometry(r*(ln.t==='mass'?2.2:1.02),10,8),q.m,g);s.position.set(b[0],y,b[1])}if(i===2&&ln.t==='mass'){const s=mesh(new T.SphereGeometry(r*2.2,10,8),q.m,g);s.position.set(a[0],y,a[1])}}}
  /* Kupplung an jedem Punkt, der an einem Objekt hängt */
- (ln.d||[]).forEach((d,k)=>{if(!d)return;if(d[3]==='y'){const n=k?k-1:1;return yStueck(g,q.m,P[k*2],P[k*2+1],W0[k]||0,P.length>2?Math.atan2(P[n*2]-P[k*2],P[n*2+1]-P[k*2+1]):(W0[k]||0)+.8,fat?2.4:1)}const r=fat?.2:.085;cyl(g,q.m,r,r,.05,P[k*2],0,P[k*2+1],18);cyl(g,steel,r*.6,r*.6,.12,P[k*2],0,P[k*2+1],14)});
- for(const[k,f]of ln.h||[]){const s=HELF.aufLinie(P,k,f);if(s)hahn(g,...s,fat?2.4:1)}
+ (ln.d||[]).forEach((d,k)=>{if(!d)return;if(d[3]==='y'&&STROM.has(ln.t))return W0[k]===null?undefined:stecker(g,ln.t,P[k*2],P[k*2+1],W0[k]||0,fat?2.4:1);if(d[3]==='y'){const n=k?k-1:1;return yStueck(g,q.m,P[k*2],P[k*2+1],W0[k]||0,P.length>2?Math.atan2(P[n*2]-P[k*2],P[n*2+1]-P[k*2+1]):(W0[k]||0)+.8,fat?2.4:1)}const r=fat?.2:.085;cyl(g,q.m,r,r,.05,P[k*2],0,P[k*2+1],18);cyl(g,steel,r*.6,r*.6,.12,P[k*2],0,P[k*2+1],14)});
+ for(const[k,f]of ln.h||[]){const s=HELF.aufLinie(P,k,f);if(s)STROM.has(ln.t)?stecker(g,ln.t,...s,fat?2.4:1):hahn(g,...s,fat?2.4:1)}
  plan.add(g);return g};
 const showTrees=v=>{env&&env.traverse(o=>{if(o.name==='tree')o.visible=v});shadow()};
 const showSkin=v=>{for(const g of plan.children)for(const o of g.children)if(o.name==='skin')o.visible=v&&!g.userData.it?.hs;shadow()};
