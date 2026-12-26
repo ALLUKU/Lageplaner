@@ -217,10 +217,13 @@ const boxG=mat(0x9ba1a4,.6),boxD=mat(0x7f8588,.7),gitG=mat(0x3f7d3c,.6),gitGd=ma
 const eurobox=(p,x,y,z,h,m,d,gitter)=>{box(p,m,.57,h-.03,.37,x,y,z);box(p,m,.6,.03,.4,x,y+h-.05,z);box(p,gitter?d:m,.585,.02,.385,x,y+h-.02,z);for(const q of[-1,1]){for(const u of gitter?[-.18,0,.18]:[0])box(p,d,gitter?.15:.42,h*.5,.004,x+u,y+h*.18,z+q*.186);if(!gitter)for(const u of[-.25,.25])box(p,m,.012,h-.06,.012,x+u,y+.01,z+q*.19);box(p,d,.004,.035,.13,x+q*.301,y+h*.62,z)}};
 const boxen=(p,e,frei=.42)=>{const A=[[boxG,boxD,0,.32],[gitG,gitGd,1,.24],[boxG,boxD,0,.22],[gitR,gitRd,1,.2],[gitG,gitGd,1,.32]];for(const[i,x]of(e?[-.65,0,.65]:[-.32,.32]).entries()){const[m,d,g,h]=A[(e*2+i)%A.length],H=Math.min(h,frei);eurobox(p,x,0,0,H,m,d,g);if(!e&&frei-H>=.2)eurobox(p,x,H,0,.22,A[(i+2)%5][0],A[(i+2)%5][1],A[(i+2)%5][2])}};
 /* Beladene Europalette: je Lage 4 Kisten zu 60 × 40 cm; grün = Gemüsekisten, oberste Lage gefüllt */
-const LADUNG={mat:['Materialboxen',.32],gem:['grüne Gemüsekisten',.24],mix:['Materialboxen und Gemüsekisten']},gemM=[mat(0xe07b25,.7),mat(0x8fae4a,.8),mat(0x7a3f66,.6),mat(0xd8c9a0,.8)];
+const LADUNG={mat:['Materialboxen',.32],gem:['grüne Gemüsekisten',.24],mix:['Materialboxen und Gemüsekisten'],s25:['Trockenwaren in 25-kg-Säcken',.14]},gemM=[mat(0xe07b25,.7),mat(0x8fae4a,.8),mat(0x7a3f66,.6),mat(0xd8c9a0,.8)];
 const lagen=it=>{const n=Math.min(6,Math.max(1,it.lg||3)),m=Math.ceil(n/2);return LADUNG[it.la]?Array.from({length:n},(_,k)=>it.la==='mix'?(k<m?'mat':'gem'):it.la):[]};
 const palH=it=>.144+lagen(it).reduce((s,k)=>s+LADUNG[k][1],0);
-const beladen=(p,it)=>{let y=.144;const L=lagen(it);L.forEach((k,e)=>{const h=LADUNG[k][1],o=e===L.length-1;auf(p,y,0,g=>{g.rotation.y=Math.PI/2;for(const[n,x,z]of[[0,-.3,-.2],[1,.3,-.2],[2,-.3,.2],[3,.3,.2]]){eurobox(g,x,0,z,h,k==='gem'?gitG:boxG,k==='gem'?gitGd:boxD,k==='gem');
+/* Gefüllter Sack: Quader, zu den Rändern hin flacher */
+const sackP=mat(0xd8c7a0,.9),sackW=mat(0xe9e3d3,.85),sackT=mat(0x8a5a34,.9);
+const sack=(p,m,w,h,l,x,y,z)=>{const g=new T.BoxGeometry(w,h,l,8,2,6),a=g.attributes.position;for(let i=0;i<a.count;i++){const u=Math.abs(a.getX(i)*2/w),v=Math.abs(a.getZ(i)*2/l),f=(1-.75*u**5)*(1-.6*v**5);a.setY(i,a.getY(i)*f);a.setX(i,a.getX(i)*(1-.05*v**4));a.setZ(i,a.getZ(i)*(1-.06*u**4))}g.computeVertexNormals();const o=mesh(g,m,p);o.position.set(x,y+h/2,z);box(p,sackT,w*.4,.003,l*.45,x,y+h-.002,z).castShadow=false};
+const beladen=(p,it)=>{let y=.144;const L=lagen(it);L.forEach((k,e)=>{const h=LADUNG[k][1],o=e===L.length-1;auf(p,y,0,g=>{g.rotation.y=Math.PI/2;for(const[n,x,z]of[[0,-.3,-.2],[1,.3,-.2],[2,-.3,.2],[3,.3,.2]]){if(k==='s25'){sack(g,e%2?sackW:sackP,.59,h+.01,.39,x,0,z);continue}eurobox(g,x,0,z,h,k==='gem'?gitG:boxG,k==='gem'?gitGd:boxD,k==='gem');
   if(o&&k==='gem')for(let a=0;a<4;a++)for(let b=0;b<3;b++){const s=mesh(new T.SphereGeometry(.058+.008*((a*3+b*5+n)%3),10,7),gemM[n],g);s.position.set(x-.2+a*.133,h-.012,z-.115+b*.115);s.scale.y=.75}}});y+=h})};
 /* Gemüseschneider: Gehäuse mit schräger Front, Schwenkkopf mit Einfüllschacht und Rohr, Hebel */
 const schneider=(p,x)=>auf(p,0,0,g=>{g.position.x=x;for(const a of[-.09,.09])for(const b of[-.16,.13])cyl(g,deckM,.022,.026,.045,a,0,b,12);prof(g,silberM,[[-.21,.05],[.17,.05],[.22,.26],[.06,.41],[-.21,.39]],.25,.018);const k=box(g,silberM,.23,.045,.27,0,.335,.12);k.rotation.x=.75;
@@ -314,10 +317,16 @@ const kocher=(p,it)=>{const k=KO[it.v],b=k.b/2,y=k.y,M=it.v==='silber'?inox:it.v
  if(POT[it.pot])pott(p,POT[it.pot],y)};
 /* Lager: Deckelfass mit Spannring, Rollwagen mit Zwischenböden */
 const fassM=mat(0x1f5fb8,.45);
-const fass=(p,it)=>{const r=it.w/2,h=it.h;mesh(new T.LatheGeometry([[0,0],[r*.8,0],[r*.86,.015],[r*.97,h*.25],[r,h*.45],[r*.98,h*.65],[r*.88,h*.86],[r*.88,h*.92]].map(q=>new T.Vector2(...q)),28),fassM,p);cyl(p,knot,r*.93,r*.93,.022,0,h*.9,0,28);cyl(p,dark,r*.92,r*.92,h*.08,0,h*.92,0,28);
+const fass=(p,it)=>{if(it.st===2){const e={w:it.w,h:it.h/2};fass(p,e);return void auf(p,e.h,0,q=>fass(q,e))}const r=it.w/2,h=it.h;mesh(new T.LatheGeometry([[0,0],[r*.8,0],[r*.86,.015],[r*.97,h*.25],[r,h*.45],[r*.98,h*.65],[r*.88,h*.86],[r*.88,h*.92]].map(q=>new T.Vector2(...q)),28),fassM,p);cyl(p,knot,r*.93,r*.93,.022,0,h*.9,0,28);cyl(p,dark,r*.92,r*.92,h*.08,0,h*.92,0,28);
  for(const s of[-1,1]){const x=s*(r+.012),y=h*.76;tube([x,y,-.05],[x,y,.05],.01,dark,p,6);for(const z of[-.05,.05])tube([s*r*.9,y+.03,z],[x,y,z],.009,dark,p,5)}};
 const gitter=(p,w,h,x,y,z,ry)=>{const o=new T.PlaneGeometry(w,h),uv=o.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)*Math.round(w/.12),uv.getY(v)*Math.round(h/.2));const f=mesh(o,wire,p);f.position.set(x,y,z);f.rotation.y=ry};
-const roll=(p,it)=>{const x=it.w/2-.02,z=it.l/2-.02,b=.17,t=it.h-.015,c=.1;box(p,green,it.w,.035,it.l,0,b-.035,0);
+/* Füllung der Rollwägen, je Ebene in einem Feld von 68 × 78 cm; n = Säcke je Wagen */
+const FUELLUNG={dosen:['Dosen und Trockenwaren'],s5:['Trockenwaren in 5-kg-Säcken',48],s25:['Trockenwaren in 25-kg-Säcken',12]},tuetM=[mat(0xd9b36a,.85),mat(0xe8dfc8,.85),mat(0x9c4a2f,.8),mat(0x5f7f4a,.85)],etikM=[mat(0xb3311d,.6),mat(0x3f7d3c,.6),mat(0xe0a526,.6)];
+const fuellen=(p,fu,e)=>{if(fu==='s25'){for(let k=0;k<(e<2?2:1);k++)for(const z of[-.19,.19])sack(p,k?sackW:sackP,.59,.145,.37,0,k*.14,z);return}
+ if(fu==='s5'){for(let k=0;k<2;k++)for(const x of[-.16,.16])for(let j=-1;j<2;j++)sack(p,(j+k+e)%2?sackW:sackP,.31,.1,.24,x,k*.095,j*.25);return}
+ if(e<2){for(let k=0;k<2;k++)for(let a=0;a<4;a++)for(let b=0;b<4;b++){const x=(a-1.5)*.16,z=(b-1.5)*.18,y=k*.15;cyl(p,silberM,.075,.075,.147,x,y,z,16);cyl(p,etikM[(b+e)%3],.0765,.0765,.1,x,y+.022,z,16)}return}
+ for(let a=0;a<5;a++)for(let b=0;b<6;b++)box(p,tuetM[(b+e)%4],.115,.2+.03*((b+e)%3),.1,(a-2)*.128,0,(b-2.5)*.122)};
+const roll=(p,it)=>{if(FUELLUNG[it.fu])for(let e=0;e<4;e++)auf(p,.17+(it.h-.185)*e/4+(e?.018:0),0,q=>fuellen(q,it.fu,e));const x=it.w/2-.02,z=it.l/2-.02,b=.17,t=it.h-.015,c=.1;box(p,green,it.w,.035,it.l,0,b-.035,0);
  for(const s of[-1,1]){for(const q of[-1,1]){tube([s*x,b,q*z],[s*x,t-c,q*z],.014,steel,p);tube([s*x,t-c,q*z],[s*x,t,q*(z-c)],.014,steel,p);const w=mesh(new T.CylinderGeometry(.055,.055,.03,16),white,p);w.rotation.z=Math.PI/2;w.position.set(s*(x-.06),.055,q*(z-.09));box(p,steel,.05,.08,.05,s*(x-.06),.06,q*(z-.09))}tube([s*x,t,c-z],[s*x,t,z-c],.014,steel,p);gitter(p,2*z,t-c-b,s*x,(t-c+b)/2,0,Math.PI/2)}
  gitter(p,2*x,t-c-b,0,(t-c+b)/2,-z,0);tube([-x,t-c,-z],[x,t-c,-z],.012,steel,p);
  for(let i=1;i<4;i++){const y=b+(t-b)*i/4;box(p,steel,2*x-.02,.018,2*z-.02,0,y,0);tube([-x,y+.03,z],[x,y+.03,z],.009,steel,p,6)}};
@@ -356,9 +365,9 @@ const C=[
  ['Boden','platte','Bodenplatten 1 × 1 m',6,6,.04,(p,i)=>tiles(p,i.w,i.l,1,.06,.012,plate),{size:1,floor:1}],
  ['Boden','fahr','Fahrplatte 3 × 1 m',1,3,.04,(p,i)=>box(p,plate2,1,.06,3),{}],
  ['Lager','pal','Europalette',.8,1.2,.144,(p,it)=>{for(let i=0;i<5;i++)box(p,wd,.12,.022,1.2,-.34+i*.17,.122,0);for(const z of[-.53,0,.53]){box(p,wd2,.8,.022,.1,0,.1,z);for(const x of[-.33,0,.33])box(p,wd2,.1,.1,.12,x,0,z)};beladen(p,it)},{pal:1}],
- ['Lager','fass30','Blaues Fass 30 l',.32,.32,.51,fass],
- ['Lager','fass60','Blaues Fass 60 l',.4,.4,.62,fass],
- ['Lager','roll','Rollwagen, 4 Ebenen',.72,.82,1.65,roll],
+ ['Lager','fass30','Blaues Fass 30 l',.32,.32,.51,fass,{fass:1}],
+ ['Lager','fass60','Blaues Fass 60 l',.4,.4,.62,fass,{fass:1}],
+ ['Lager','roll','Rollwagen, 4 Ebenen',.72,.82,1.65,roll,{roll:1}],
  ['Boden','flaeche','Freie Fläche',4,4,.02,(p,i)=>{const o=mesh(new T.PlaneGeometry(i.w,i.l),custom,p,false);o.rotation.x=-Math.PI/2;o.position.y=.066},{size:1}],
  ['Küche','tisch','Arbeitstisch',2,.7,.9,(p,i)=>{legs(p,steel,i.w,.88,i.l);box(p,steel,i.w,.03,i.l,0,.87,0);box(p,steel,i.w-.1,.02,i.l-.1,0,.25,0)},{size:1}],
  ['Küche','kocher','Hockerkocher mit Topf',.6,.6,1,(p,it)=>{if(it.v)return kocher(p,it);legs(p,dark,.58,.42,.58,.02);box(p,dark,.58,.05,.58,0,.4,0);cyl(p,steel,.27,.27,.48,0,.46,0,28);cyl(p,steel,.28,.27,.03,0,.94,0,28);cyl(p,dark,.03,.03,.05,0,.97,0,10);for(const s of[-1,1])tube([s*.27,.8,-.06],[s*.27,.8,.06],.02,dark,p)}],
@@ -449,5 +458,5 @@ const xmasL=new T.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc65a,emissiv
 const baum=(x,z,an)=>{if(xmas.visible===an&&xmas.position.x===x&&xmas.position.z===z)return;xmas.position.set(x,0,z);xmas.visible=an;shadow()};
 for(const m of new Set([skinM,pvcW,cotM,pavM,...Object.values(FARBE).flatMap(q=>[...q.values()])]))beschneit(m);beschneit(gm,.93,.1,.5);beschneit(farM,.95,.1,.5);beschneit(roofM);beschneit(leafM,.8,.05,.7);
 const schnee=an=>{sn.value=an?1:0;grass.visible=!an;touch()};
-window.W3={schnee,baum,LADUNG,lagen,palH,SCHNELL:[{cat:'Lager',t:'pal',name:'Palette mit Materialboxen',def:{la:'mat',lg:3}},{cat:'Lager',t:'pal',name:'Palette mit grünen Gemüsekisten',def:{la:'gem',lg:4}},{cat:'Lager',t:'pal',name:'Palette gemischt',def:{la:'mix',lg:4}}],ZWECK,zweckOk,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
+window.W3={schnee,baum,FUELLUNG,LADUNG,lagen,palH,SCHNELL:[{cat:'Lager',t:'pal',name:'Palette mit Materialboxen',def:{la:'mat',lg:3}},{cat:'Lager',t:'pal',name:'Palette mit grünen Gemüsekisten',def:{la:'gem',lg:4}},{cat:'Lager',t:'pal',name:'Palette gemischt',def:{la:'mix',lg:4}},{cat:'Lager',t:'pal',name:'Palette mit 25-kg-Säcken',def:{la:'s25',lg:5}}],ZWECK,zweckOk,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
 }
