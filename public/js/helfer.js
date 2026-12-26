@@ -11,13 +11,15 @@ const trifft=(a,b,eps=.02)=>{const A=ecken(a),B=ecken(b);for(const q of[a,b])for
 /* Vorlagen aus dem Plan Köln 2026, geradegerückt: [Kürzel, u, v, d, Zusatz] */
 const reihe=(t,u,V,d,x)=>V.map(v=>[t,u,v,d,x]);
 const VORLAGEN=[
- {id:'schnippel',n:'Schnippelzelt',t:'sg300',w:5.9,l:6,bo:true,I:[...reihe('btisch',-2.6,[-1.12,1.12],270),...reihe('bbank',-1.1,[-1.12,1.12],270),...reihe('btisch',-.5,[-1.12,1.12],270,{zw:'metall'}),...reihe('btisch',0,[-1.12,1.12],270),['btisch',.5,-1.12,270,{zw:'schnmet'}],['btisch',.5,1.12,270,{zw:'metall'}],...reihe('bbank',1.1,[-1.12,1.12],270),['regalt',2.6,1.12,90,{zw:'lager'}],['btisch',2.6,-1.12,90,{zw:'lager'}]]},
+ {id:'schnippel',n:'Schnippelzelt',t:'sg300',w:5.9,l:6,bo:true,I:[...reihe('btisch',-2.6,[-1.12,1.12],270),...reihe('bbank',-1.1,[-1.12,1.12],270),...reihe('btisch',-.5,[-1.12,1.12],270,{au:true}),...reihe('btisch',0,[-1.12,1.12],270),['btisch',.5,-1.12,270,{zw:'schneid',au:true}],['btisch',.5,1.12,270,{au:true}],...reihe('bbank',1.1,[-1.12,1.12],270),['regalt',2.6,1.12,90,{zw:'lager'}],['btisch',2.6,-1.12,90,{zw:'lager'}]]},
  {id:'lager',n:'Lagerzelt',t:'sg300',w:5.9,l:6,bo:true,I:[...reihe('pal',-2.3,[-2.3,-1.38,-.46,.46,1.38,2.3],270,{la:'gem',lg:3}),...reihe('pal',0,[-1.38,-.46,.46,1.38],270,{la:'gem',lg:3}),...reihe('pal',2.3,[-2.3,-1.38,-.46,.46,1.38,2.3],270,{la:'gem',lg:3})]},
  {id:'spuel',n:'Spülzelt',t:'sg50',w:5.6,l:10,bo:true,I:[...reihe('regalt',-2.45,[3.6,1.35,-.9],270,{zw:'lager'}),['pal',-2.3,-3.2,0],['btisch',0,-3.7,0,{zw:'spuel'}],['btisch',0,-2.3,0,{zw:'spuel'}],['btisch',0,.1,90,{zw:'spuel'}],['btisch',2.45,-.8,90,{zw:'spuel'}],['spuele',2.35,-2.9,90],['pal',2.3,1.3,0],['pal',2.3,2.95,0,{la:'mat',lg:3}],['pal',2.3,4.2,0,{la:'mat',lg:3}]]},
- {id:'koch',n:'Kochzelt',t:'sg300',w:5.9,l:6,bo:false,I:[['regalt',-2.6,-1.12,270,{zw:'gew'}],['btisch',-2.6,1.12,270,{zw:'metall'}],...reihe('btisch',-.55,[-1.12,1.12],90,{zw:'brenn'}),...reihe('kocher',1.15,[-1.65,-.55,.55,1.65],0),...reihe('regalt',2.6,[-1.12,1.12],90,{zw:'gew'}),['feuer',1.4,2.7,0]]}];
+ {id:'koch',n:'Kochzelt',t:'sg300',w:5.9,l:6,bo:false,I:[['regalt',-2.6,-1.12,270,{zw:'gew'}],['btisch',-2.6,1.12,270,{au:true}],...reihe('btisch',-.55,[-1.12,1.12],90,{zw:'brenn'}),...reihe('kocher',1.15,[-1.65,-.55,.55,1.65],0),...reihe('regalt',2.6,[-1.12,1.12],90,{zw:'gew'}),['feuer',1.4,2.7,0]]}];
 
+/* Bis Dezember 2026 war die Metallauflage ein eigener Zweck: alte Angaben in Zweck und Häkchen aufteilen */
+const zweckNeu=o=>{if(o.zw!=='metall'&&o.zw!=='schnmet')return o;const{zw,...q}=o;return zw==='schnmet'?{...q,zw:'schneid',au:true}:{...q,au:true}};
 /* Vorlage auf ein Zelt t übertragen: Wandabstände bleiben, was nicht passt oder sich überschneidet, entfällt */
-const passe=(V,t,byT)=>{const da=[],weg=[];for(const[k,u0,v0,d,x]of V.I){const c=byT[k];if(!c)continue;const i={t:k,w:c.w,l:c.l,h:c.h,...(x||{})},[a,b]=halb(i,d),raus=Math.abs(u0)>V.w/2||Math.abs(v0)>V.l/2,an=(p,h,A,B,rand)=>Math.abs(p)+h>A/2-rand?Math.sign(p)*(B/2-(A/2-Math.abs(p))):B<A?p*B/A:p,u=an(u0,a,V.w,t.w,.6),v=an(v0,b,V.l,t.l,.35);
+const passe=(V,t,byT)=>{const da=[],weg=[];for(const[k,u0,v0,d,x]of V.I){const c=byT[k];if(!c)continue;const i={t:k,w:c.w,l:c.l,h:c.h,...zweckNeu(x||{})},[a,b]=halb(i,d),raus=Math.abs(u0)>V.w/2||Math.abs(v0)>V.l/2,an=(p,h,A,B,rand)=>Math.abs(p)+h>A/2-rand?Math.sign(p)*(B/2-(A/2-Math.abs(p))):B<A?p*B/A:p,u=an(u0,a,V.w,t.w,.6),v=an(v0,b,V.l,t.l,.35);
  [i.x,i.z]=absp(t,u,v);i.r=((t.r+d)%360+360)%360;if(!raus&&(Math.abs(u)+a>t.w/2+.02||Math.abs(v)+b>t.l/2+.02||da.some(q=>trifft(q,i,.04)))){weg.push(i);continue}if(raus)i.raus=true;da.push(i)}return{da,weg}};
 
 /* Magnet: richtet i an Zelt oder Nachbar aus und setzt es bündig an Kanten, Wände und Fluchten.
@@ -43,5 +45,5 @@ const POT={30:{d:.35,h:.32},50:{d:.4,h:.4},70:{d:.45,h:.45},100:{d:.5,h:.5},200:
 const koch=(v,pot=KO[v].pots.at(-1))=>{const k=KO[v],q=POT[pot],b=Math.max(k.b,q?q.d:0);return{v,pot:q?pot:0,w:b,l:b,h:Math.round((k.y+(q?q.h+.08:.03))*100)/100}};
 /* Gespeicherte Angaben prüfen: unbekannter Typ = bisheriger Kocher ohne Typ, unpassender Topf = keiner */
 const kochOk=(v,pot)=>typeof v==='string'&&Object.hasOwn(KO,v)?{v,pot:KO[v].pots.includes(pot)?pot:0}:{};
-globalThis.HELF={KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
+globalThis.HELF={zweckNeu,KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
 }
