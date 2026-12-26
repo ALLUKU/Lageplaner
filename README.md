@@ -22,6 +22,16 @@ Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https:/
 - **Android, Chrome, Edge:** „Ort & Plan → Auf dem Gerät installieren“ oder über das Browsermenü.
 - **iPhone, iPad:** in Safari „Teilen → Zum Home-Bildschirm“.
 
+## Tastatur am Rechner
+
+| Taste | Wirkung |
+| --- | --- |
+| W, A, S, D | über das Gelände bewegen, mit Umschalttaste schneller |
+| Pfeiltasten | gewähltes Objekt verschieben |
+| R | gewähltes Objekt um 15° drehen |
+| Entf | gewähltes Objekt löschen |
+| Strg + Z, Strg + Umschalt + Z | rückgängig, wiederholen |
+
 ## Aufbau
 
 | Datei | Aufgabe |

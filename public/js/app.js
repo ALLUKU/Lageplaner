@@ -174,6 +174,18 @@ addEventListener('pointerup',up);addEventListener('pointercancel',up);
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const c=e.ctrlKey||e.metaKey;if(c&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?jump(fut,hist):jump(hist,fut)}else if(e.key==='Delete'||e.key==='Backspace')remove();else if(e.key==='Escape'){finish();pick(null);open(null)}else if(e.key==='Enter'&&draw&&e.target===view){finish();open(null)}else if(e.key==='r'&&!c&&find()&&!isLine(find())){turn(find(),find().r+15);settle();done()}
  else{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],o=find();if(m&&o&&!isLine(o)){e.preventDefault();const s=opt.snap||.1;o.x=n2(o.x+m[0]*s);o.z=n2(o.z+m[1]*s);W.pose(meshes.get(o.id));folge(o);settle();done()}}});
 
+/* ---------- Laufen mit W, A, S, D: verschiebt Kamera und Blickpunkt waagerecht, aus der Nähe langsam, von weit weg schnell.
+   e.code meint die Lage der Taste, unabhängig von der Tastaturbelegung ---------- */
+const LAUF={KeyW:[0,1],KeyS:[0,-1],KeyA:[-1,0],KeyD:[1,0]},tasten=new Set(),re=new T.Vector3();let flott=false;
+const halt=()=>{if(tasten.size){tasten.clear();mark()}};
+const tippt=t=>t.tagName==='SELECT'||t.tagName==='INPUT'&&!/^(range|checkbox)$/.test(t.type);
+addEventListener('keydown',e=>{flott=e.shiftKey;if(e.ctrlKey||e.metaKey||e.altKey)return halt();if(LAUF[e.code]&&!tippt(e.target)){e.preventDefault();tasten.add(e.code)}});
+addEventListener('keyup',e=>{flott=e.shiftKey;if(tasten.delete(e.code)&&!tasten.size)mark()});
+addEventListener('blur',halt);
+const laufe=dt=>{if(!tasten.size||fly)return;let x=0,z=0;for(const c of tasten){x+=LAUF[c][0];z+=LAUF[c][1]}const n=Math.hypot(x,z);if(!n)return;
+ const s=Math.max(2.5,Math.min(60,cam.position.distanceTo(ctl.target)*.6))*(flott?2.5:1)*dt/n;re.set(1,0,0).applyQuaternion(cam.quaternion).setY(0).normalize();
+ const dx=(re.x*x+re.z*z)*s,dz=(re.z*x-re.x*z)*s;for(const v of[cam.position,ctl.target]){v.x+=dx;v.z+=dz}W.touch()};
+
 /* ---------- Ort und Karte ---------- */
 const setMap=m=>{map=m;P.map=1;saved=false;Store.setMap(map);env();settle();keep();say(`Umgebung geladen: ${map.b.length} Gebäude, ${map.r.length} Wege und Straßen, ${map.t.length} Einzelbäume`,6000)};
 const useMap=txt=>{try{setMap(OSM.parse(txt,P.lat,P.lon));return true}catch(e){say(e.message==='ort'?'Die Datei gehört nicht zu diesem Ort. Setze zuerst die Koordinate.':'Die Datei ließ sich nicht als Kartendatei lesen.',6000);return false}};
@@ -220,7 +232,7 @@ const labels=()=>{const L=[],cur=draw||find();for(const i of P.items)if(i.nv!==f
  L.forEach(([t,x,y,z],i)=>{const e=pool[i]||(pool[i]=$('labs').appendChild(el('div','lab')));V.set(x,y,z).project(cam);const ok=V.z<1&&Math.abs(V.x)<1.1&&Math.abs(V.y)<1.1;e.hidden=!ok;if(ok){if(e.textContent!==t)e.textContent=t;e.style.transform=`translate(${(V.x+1)/2*innerWidth}px,${(1-V.y)/2*innerHeight}px) translate(-50%,-50%)`}});for(let i=L.length;i<pool.length;i++)pool[i].hidden=true};
 const render=()=>{const cd=cam.position.distanceTo(ctl.target);W.cut.value=cd>4?cd*.9:0;W.ren.render(W.scene,cam);const u=V.set(0,1,0).applyQuaternion(cam.quaternion),ux=u.x,uz=u.z;cam.getWorldDirection(V);const p=Math.abs(V.y)>.8,a=p?Math.atan2(ux,-uz):Math.atan2(V.x,-V.z);$('needle').setAttribute('transform',`rotate(${-a*57.3} 24 24)`);labels()};
 ctl.addEventListener('change',W.touch);ctl.addEventListener('end',mark);
-let t0=0;const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(fly){fly.t=Math.min(1,fly.t+dt/.9);const s=fly.t*fly.t*(3-2*fly.t);cam.position.lerpVectors(fly.a,fly.A,s);ctl.target.lerpVectors(fly.b,fly.B,s);cam.fov=fly.f+(fly.F-fly.f)*s;cam.updateProjectionMatrix();if(fly.t===1){fly=null;mark()}W.touch()}ctl.update();if(cam.position.y<.3)cam.position.y=.3;if(W.isDirty())render();requestAnimationFrame(loop)};
+let t0=0;const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(fly){fly.t=Math.min(1,fly.t+dt/.9);const s=fly.t*fly.t*(3-2*fly.t);cam.position.lerpVectors(fly.a,fly.A,s);ctl.target.lerpVectors(fly.b,fly.B,s);cam.fov=fly.f+(fly.F-fly.f)*s;cam.updateProjectionMatrix();if(fly.t===1){fly=null;mark()}W.touch()}laufe(dt);ctl.update();if(cam.position.y<.3)cam.position.y=.3;if(W.isDirty())render();requestAnimationFrame(loop)};
 
 /* ---------- Start ---------- */
 /* Startplan für neue Besucher: standard.lagerplan.json, sonst das kleine eingebaute Beispiel */
