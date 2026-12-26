@@ -38,6 +38,8 @@ Trinkwasser, Warmwasser, Abwasser, Strom und Gas lassen sich mit Objekten verbin
 
 Bei Trinkwasser, Warmwasser und Abwasser gibt es dazu Y-Stücke und Absperrhähne. Ein Y-Stück entsteht, wenn ein Punkt einer Leitung auf einer anderen Leitung gleicher Art sitzt, oder über „Y-Stück“ an der gewählten Leitung. Absperrhähne setzt du beim Zeichnen am letzten Punkt oder später an jeder Stelle; ziehen verschiebt sie. Beides steht in der Materialliste und im PDF.
 
+Strom gibt es einphasig (230 V) und als Drehstrom (400 V), umstellbar unter „Stromart“. Kabel aus älteren Plänen bleiben „ohne Angabe“, bis du sie zuordnest. Mehrfachstecker sitzen wie Absperrhähne auf dem Kabel; von einem Stecker können mehrere Kabel gleicher Art abgehen. Den Übergang von Drehstrom auf 230 V bildet das Objekt Stromverteiler.
+
 ## Aufbau
 
 | Datei | Aufgabe |
