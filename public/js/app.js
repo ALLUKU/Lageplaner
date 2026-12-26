@@ -283,7 +283,7 @@ let t0=0;const loop=t=>{const dt=Math.min(.05,(t-t0)/1000);t0=t;if(fly){fly.t=Ma
 /* Startplan für neue Besucher: standard.lagerplan.json, sonst das kleine eingebaute Beispiel */
 const standard=async()=>{try{const r=await fetch('standard.lagerplan.json'),o=r.ok&&await r.json();if(o?.format!=='lagerplaner'||!o.plan)throw 0;return{p:{...o.plan,id:null},m:Store.okMap(o.map)}}catch(e){return{p:demo(),m:null}}};
 /* Ein unberührtes altes Beispiel gilt nicht als eigener Entwurf */
-const altesBeispiel=p=>{const s=q=>JSON.stringify((q.items||[]).map(i=>[i.t,i.x,i.z,i.r]))+(q.lines||[]).map(l=>l.p);return!p.id&&p.name==='Beispielplan'&&s(p)===s(demo())};
+const altesBeispiel=p=>{const s=q=>JSON.stringify((q.items||[]).map(i=>[i.t,i.x,i.z,i.r]))+(q.lines||[]).map(l=>l.p);return!p.id&&p.name==='Beispielplan'&&s(p).replace('["zapf",-2.2,6.2,160]','["klapp",-2.2,6.4,160]')===s(demo())};
 $('stdp').onclick=e=>{const f=async()=>{const{p,m}=await standard();load(p,m);Store.setMap(m);saved=false;keep();open(null);setMode(mode,true);say(`„${P.name}“ geöffnet. Speichere den Plan, um deine Änderungen zu behalten.`,5000)};saved||!hist.length?f():ask(e.target,'std','Änderungen verwerfen?',f)};
 const start=async()=>{let p=null,m=null;try{p=JSON.parse(ls.get('lager.draft'))}catch(e){}const was=ls.get('lager.saved')==='1';if(p&&altesBeispiel(p))p=null;if(p?.map)m=await Store.getMap();if(!p){const q=await standard();p=q.p;m=q.m;Store.setMap(m)}size();load(p,m);saved=was&&!!P.id;keep();setMode('3d',true);render();requestAnimationFrame(loop)};
 start();
