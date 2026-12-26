@@ -34,7 +34,7 @@ class Pdf{
 /* ---------- Plan ---------- */
 const SKALA=[20,25,40,50,75,100,125,150,200,250,300,400,500,750,1000,1500,2000,3000,5000];
 const INK=0x23281c,GRAU=0x6f7268,ROT=0xb3311d,FARBE={Boden:0xe3e4e1,Küche:0xf6d9b0,Möbel:0xf3e2b8,Lager:0xdfe8d2,Wasser:0xcfe2f5,Strom:0xfbe2c4,Gas:0xf7cfc9,Platz:0xe2ddd0,Fahrzeuge:0xd5d8dc,Zelte:0xfffdf6};
-const RUND=new Set(['paella','gas','stand','mast','feuer']),HIMMEL=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'];
+const RUND=new Set(['paella','fass30','fass60','gas','stand','mast','feuer']),HIMMEL=['Nord','Nordost','Ost','Südost','Süd','Südwest','West','Nordwest'];
 const rad=i=>(180-i.r)*Math.PI/180,welt=(i,x,z)=>{const a=rad(i),c=Math.cos(a),s=Math.sin(a);return[i.x+x*c+z*s,i.z-x*s+z*c]},lokal=(t,x,z)=>{const a=rad(t),c=Math.cos(a),s=Math.sin(a),dx=x-t.x,dz=z-t.z;return[dx*c-dz*s,dx*s+dz*c]};
 const flur=P=>{const o=[];for(let i=0;i<P.length;i+=2)o.push([P[i],P[i+1]]);return o};
 

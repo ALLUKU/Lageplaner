@@ -1,4 +1,4 @@
-/* Rechenhilfen ohne 3D: Zeltvorlagen, Einpassen in andere Zeltgrößen, Magnet beim Verschieben.
+/* Rechenhilfen ohne 3D: Zeltvorlagen, Einpassen in andere Zeltgrößen, Magnet beim Verschieben, Kochertypen.
    Zeltkoordinaten: u nach rechts, v zur Tür 1, Ursprung in der Zeltmitte; d = Drehung gegenüber dem Zelt. */
 {
 const n2=v=>Math.round(v*100)/100,bog=t=>(180-t.r)*Math.PI/180;
@@ -33,5 +33,15 @@ const magnet=(i,x,z,N,{zelt,fang=.2,raster=.05,voll}={})=>{const nah=N.map(n=>[M
 /* Partyzelt: Seitenwand je 2-m-Feld. wl/wr=false = ganze Seite weg, ws = einzelne fehlende Felder ('l0' … 'r4'), Feld 0 liegt an Tür 2 */
 const felder=i=>Math.max(1,Math.round(i.l/2)),wandAus=(i,s,k)=>i['w'+s]===false||!!i.ws?.includes(s+k);
 const wandSetzen=(i,s,k)=>{const n=felder(i),alle=[...Array(n).keys()],aus=new Set(alle.filter(q=>wandAus(i,s,q)));aus.has(k)?aus.delete(k):aus.add(k);const rest=(i.ws||[]).filter(q=>q[0]!==s);delete i['w'+s];if(aus.size===n)i['w'+s]=false;else rest.push(...[...aus].sort().map(q=>s+q));if(rest.length)i.ws=rest;else delete i.ws};
-globalThis.HELF={felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
+/* Hockerkocher: Typen (kW, Rahmenbreite b, Rahmenhöhe y, passende Töpfe in Litern) und Topfmaße (Durchmesser d, Höhe h) */
+const KO={
+ s3:{name:'Selbstbau-Brenner, 3 Köpfe',kw:32,b:.6,y:.4,pots:[200]},
+ s1:{name:'Selbstbau-Brenner, 1 Kopf',kw:18,b:.5,y:.4,pots:[100]},
+ silber:{name:'Hockerkocher silbern',kw:11,b:.46,y:.4,pots:[70,100]},
+ ring:{name:'Ringbrenner einfach',kw:10,b:.4,y:.18,pots:[30,50]}};
+const POT={30:{d:.35,h:.32},50:{d:.4,h:.4},70:{d:.45,h:.45},100:{d:.5,h:.5},200:{d:.63,h:.64}};
+const koch=(v,pot=KO[v].pots.at(-1))=>{const k=KO[v],q=POT[pot],b=Math.max(k.b,q?q.d:0);return{v,pot:q?pot:0,w:b,l:b,h:Math.round((k.y+(q?q.h+.08:.03))*100)/100}};
+/* Gespeicherte Angaben prüfen: unbekannter Typ = bisheriger Kocher ohne Typ, unpassender Topf = keiner */
+const kochOk=(v,pot)=>typeof v==='string'&&Object.hasOwn(KO,v)?{v,pot:KO[v].pots.includes(pot)?pot:0}:{};
+globalThis.HELF={KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
 }

@@ -29,7 +29,7 @@ Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https:/
 | `public/js/scene.js` | 3D-Szene, Himmel und Sonnenstand, alle Objekte |
 | `public/js/app.js` | Bedienung, Plan, Rückgängig |
 | `public/js/osm.js` | Koordinaten und OpenStreetMap-Daten |
-| `public/js/helfer.js` | Zeltvorlagen, Einpassen, Magnet |
+| `public/js/helfer.js` | Zeltvorlagen, Einpassen, Magnet, Kochertypen mit Leistung und Töpfen |
 | `public/js/pdf.js` | Aufbauplan als PDF |
 | `public/js/store.js` | Speicher auf dem Gerät (IndexedDB) |
 | `public/standard.lagerplan.json` | Plan, den neue Besucher sehen. Zum Ändern in der App „Als Datei sichern“ und die Datei unter diesem Namen ersetzen |
