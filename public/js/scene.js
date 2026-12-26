@@ -191,8 +191,22 @@ const haus=(p,it)=>{const W=it.w,L=it.l,E=.7,F=it.h,hb=W/2,k=(F-E)/hb,sk=new T.G
 /* ---------- Planenfarben: Weiß und Oliv als Ersatz für die Stoffe der Zelte ---------- */
 const stoff=(base,s)=>{const[c,x]=cnv(256);x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<256;i+=2){x.fillStyle=`rgba(0,0,0,${R(0,s)})`;x.fillRect(i,0,1,256);x.fillStyle=`rgba(255,255,255,${R(0,s)})`;x.fillRect(0,i,256,1)}return tex(c)};
 const plane=(src,o,e)=>{const m=src.clone();if(m.map){m.map=m.emissiveMap=stoff(o,.06);m.color.set(0xffffff)}else m.color.set(o);m.userData.e=e;return m};
-const pavM=white.clone(),FARBE={weiss:new Map([[skinM,plane(skinM,'#eeece6',1)],[seamM,mat(0xd3d1c9,.95,{side:T.DoubleSide})]]),
- oliv:new Map([[skinM,plane(skinM,'#6f7052',.5)],[seamM,mat(0x5a5b42,.95,{side:T.DoubleSide})],[pvcW,plane(pvcW,'#6c6f4c',.12)],[pvcS,mat(0x585a42,.7,{side:T.DoubleSide})],[cotM,plane(cotM,'#6f704c',.2)],[cotS,mat(0x5c5d42,.9,{side:T.DoubleSide})],[pavM,plane(pavM,'#6c6f50',0)]])};pavM.side=T.DoubleSide;FARBE.oliv.get(pavM).side=T.DoubleSide;
+const pavM=white.clone(),strM=plane(pavM,'#d6c29c',0);strM.side=T.DoubleSide;
+const FARBE={weiss:new Map([[strM,plane(strM,'#efede7',0)],[skinM,plane(skinM,'#eeece6',1)],[seamM,mat(0xd3d1c9,.95,{side:T.DoubleSide})]]),
+ oliv:new Map([[skinM,plane(skinM,'#6f7052',.5)],[seamM,mat(0x5a5b42,.95,{side:T.DoubleSide})],[pvcW,plane(pvcW,'#6c6f4c',.12)],[pvcS,mat(0x585a42,.7,{side:T.DoubleSide})],[cotM,plane(cotM,'#6f704c',.2)],[cotS,mat(0x5c5d42,.9,{side:T.DoubleSide})],[pavM,plane(pavM,'#6c6f50',0)],[strM,plane(strM,'#6c6f50',0)]])};pavM.side=T.DoubleSide;FARBE.oliv.get(pavM).side=T.DoubleSide;
+/* Stretchzelt: dehnbare Plane über Innenstangen, am Rand an Holzstangen gehalten und mit Gurten abgespannt, Seiten offen.
+   Die Stangen richten sich nach der Größe: am Rand etwa alle 5 m, innen etwa alle 7 m */
+const stretch=(p,it)=>{const W=it.w,L=it.l,F=it.h,E=Math.min(2.4,F*.75),bx=Math.max(1,Math.round(W/5)),bz=Math.max(1,Math.round(L/5)),fein=n=>n*Math.max(2,Math.min(16,Math.round(120/n))),nu=fein(bx),nv=fein(bz),sk=new T.Group();sk.name='skin';p.add(sk);
+ const sag=Math.min(.32,E*.14),zug=Math.min(.3,W*.04,L*.04),bo=(n,t)=>Math.abs(Math.sin(t*n*Math.PI)),px=Math.max(1,Math.round(W/9)),pz=Math.max(1,Math.round(L/7)),S=[];for(let i=0;i<px;i++)for(let k=0;k<pz;k++)S.push([Math.round((i+.5)/px*nu)/nu,Math.round((k+.5)/pz*nv)/nv]);
+ /* 1 an der Innenstange, 0 am Rand */
+ const nah=(u,v,[a,b])=>{const x=u<a?(a-u)/a:(u-a)/(1-a),z=v<b?(b-v)/b:(v-b)/(1-b);return Math.max(0,1-Math.pow(x**3+z**3,1/3))**1.25};
+ const f=(u,v)=>{const a=bo(bx,u),b=bo(bz,v),ru=Math.abs(2*u-1),rv=Math.abs(2*v-1),t=Math.min(1,Math.pow(S.reduce((s,q)=>s+nah(u,v,q)**5,0),.2));return[(u-.5)*(W-2*zug*b*ru),E-sag*(a*rv**5+b*ru**5)+(F-E)*t,(.5-v)*(L-2*zug*a*rv)]};
+ surf(f,nu,nv,(u,v)=>[u*W/2,v*L/2],strM,sk);
+ for(const[u,v]of S){const[x,y,z]=f(u,v);cyl(p,wd,.045,.04,y-.03,x,0,z,10)}
+ const rand=(x,z,a,b)=>{const n=Math.hypot(a,b),q=a/n,r=b/n,sx=x+q*.14,sz=z+r*.14;cyl(p,wd,.05,.045,E+.45,sx,0,sz,10);tube([x,E-.01,z],[sx,E+.12,sz],.012,rope,p,5);tube([sx,E+.1,sz],[x+q*1.9,.04,z+r*1.9],.022,gurtM,p,4);tube([x+q*1.86,-.05,z+r*1.86],[x+q*1.95,.16,z+r*1.95],.014,steel,p,6)};
+ for(let i=0;i<=bx;i++)for(const s of[-1,1])rand((i/bx-.5)*W,s*L/2,i===0?-1:i===bx?1:0,s);
+ for(let k=1;k<bz;k++)for(const s of[-1,1])rand(s*W/2,(k/bz-.5)*L,s,0)};
+const gurtM=mat(0xf1f1ee,.8);
 const faerben=(p,f)=>{const m=FARBE[f];if(m)p.traverse(o=>{if(o.isMesh&&m.has(o.material))o.material=m.get(o.material)})};
 
 /* ---------- Bierzeltmöbel: Klappgestell je Seite aus zwei Beinen, Querrohr und Strebe ---------- */
@@ -405,6 +419,7 @@ const C=[
  ['Zelte','party10','Partyzelt 4 × 10 m',4,10,3.1,party,{tent:1,kind:'party'}],
  ['Zelte','thurgau','Tortuga Thurgau',2.5,4,2,haus,{tent:1,kind:'haus'}],
  ['Zelte','pav','Faltpavillon 3 × 3 m',3,3,3.1,(p,i)=>{legs(p,alu,i.w,2.1,i.l,.025);const r=new T.Group();r.name='skin';p.add(r);const o=mesh(new T.ConeGeometry(i.w/Math.SQRT2,.85,4,1,true),pavM,r);o.rotation.y=Math.PI/4;o.position.y=2.68;for(const s of[-1,1]){box(r,pavM,i.w,.25,.02,0,2.02,s*i.l/2);box(r,pavM,.02,.25,i.l,s*i.w/2,2.02,0)}},{col:1}],
+ ['Zelte','stretch','Stretchzelt',10,15,4,stretch,{col:1,sand:1,size:1,high:1}],
  ['Boden','platte','Bodenplatten 1 × 1 m',6,6,.04,(p,i)=>tiles(p,i.w,i.l,1,.06,.012,plate),{size:1,floor:1}],
  ['Boden','fahr','Fahrplatte 3 × 1 m',1,3,.04,(p,i)=>box(p,plate2,1,.06,3),{}],
  ['Lager','pal','Europalette',.8,1.2,.144,(p,it)=>{for(let i=0;i<5;i++)box(p,wd,.12,.022,1.2,-.34+i*.17,.122,0);for(const z of[-.53,0,.53]){box(p,wd2,.8,.022,.1,0,.1,z);for(const x of[-.33,0,.33])box(p,wd2,.1,.1,.12,x,0,z)};beladen(p,it)},{pal:1}],
@@ -513,7 +528,7 @@ const xmasL=new T.MeshStandardMaterial({color:0xffe6a8,emissive:0xffc65a,emissiv
  inst(new T.SphereGeometry(1,14,10),mat(0xffffff,.22,{metalness:.35}),70,.6,.062,[0xc4161c,0xd9a520,0xc4161c,0xe8e4da]);inst(new T.SphereGeometry(1,8,6),xmasL,190,2.1,.034);
  const st=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?.085:.21;st[i?'lineTo':'moveTo'](Math.sin(a)*r,Math.cos(a)*r)}for(const w of[0,Math.PI/2]){const o=mesh(new T.ExtrudeGeometry(st,{depth:.03,bevelEnabled:false}),xmasL,xmas,false);o.rotation.y=w;o.position.set(w?-.015:0,H+.16,w?0:-.015)}}
 const baum=(x,z,an)=>{if(xmas.visible===an&&xmas.position.x===x&&xmas.position.z===z)return;xmas.position.set(x,0,z);xmas.visible=an;shadow()};
-for(const m of new Set([skinM,pvcW,cotM,pavM,...Object.values(FARBE).flatMap(q=>[...q.values()])]))beschneit(m);beschneit(gm,.93,.1,.5);beschneit(farM,.95,.1,.5);beschneit(roofM);beschneit(leafM,.8,.05,.7);
+for(const m of new Set([skinM,pvcW,cotM,pavM,strM,...Object.values(FARBE).flatMap(q=>[...q.values()])]))beschneit(m);beschneit(gm,.93,.1,.5);beschneit(farM,.95,.1,.5);beschneit(roofM);beschneit(leafM,.8,.05,.7);
 const schnee=an=>{sn.value=an?1:0;grass.visible=!an;touch()};
-window.W3={schnee,baum,MUELL,FUELLUNG,LADUNG,lagen,palH,SCHNELL:[{cat:'Lager',t:'pal',name:'Palette mit Materialboxen',def:{la:'mat',lg:3}},{cat:'Lager',t:'pal',name:'Palette mit grünen Gemüsekisten',def:{la:'gem',lg:4}},{cat:'Lager',t:'pal',name:'Palette gemischt',def:{la:'mix',lg:4}},{cat:'Lager',t:'pal',name:'Palette mit 25-kg-Säcken',def:{la:'s25',lg:5}}],ZWECK,zweckOk,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
+window.W3={schnee,baum,MUELL,FUELLUNG,LADUNG,lagen,palH,SCHNELL:[{cat:'Zelte',t:'stretch',name:'Stretchzelt',w:10,l:20,def:{l:20}},{cat:'Zelte',t:'stretch',name:'Stretchzelt',w:15,l:20,def:{w:15,l:20,h:4.5}},{cat:'Lager',t:'pal',name:'Palette mit Materialboxen',def:{la:'mat',lg:3}},{cat:'Lager',t:'pal',name:'Palette mit grünen Gemüsekisten',def:{la:'gem',lg:4}},{cat:'Lager',t:'pal',name:'Palette gemischt',def:{la:'mix',lg:4}},{cat:'Lager',t:'pal',name:'Palette mit 25-kg-Säcken',def:{la:'s25',lg:5}}],ZWECK,zweckOk,planeAn,T,ren,scene,cam,ctl,touch,shadow,isDirty:()=>dirty>0&&dirty--,buildEnv,mow,setSun,makeItem,pose,kill,makeLine,dispose,len,showSkin,showTrees,cut,outline,sel,handles,grid,C,byT,LT,plan,view,areaOf};
 }
