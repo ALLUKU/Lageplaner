@@ -24,7 +24,7 @@ const dispose=g=>{g.traverse(o=>{if(o.geometry&&!o.geometry.userData.keep)o.geom
    deshalb bleibt die Innenseite der Dächer schneefrei. sn.value 0 = kein Schnee, k = Deckkraft ---------- */
 const sn={value:0},beschneit=(m,k=1,a=.4,b=.68)=>{const alt=m.onBeforeCompile,key=[k,a,b].join()+alt.toString();m.onBeforeCompile=(s,r)=>{alt.call(m,s,r);s.uniforms.sn=sn;s.fragmentShader='uniform float sn;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  float sl=sn*${k.toFixed(2)}*smoothstep(${a.toFixed(2)},${b.toFixed(2)},dot(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz)));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.88,.95),sl);totalEmissiveRadiance*=1.-.75*sl;`)};m.customProgramCacheKey=()=>'schnee'+key;return m};
-const DRAUSSEN=new Set(['kuehl','wc','gass1','gass2','box']),schneeM=new Map(),mitSchnee=m=>{if(Array.isArray(m)||m.transparent||m===hitM)return m;let c=schneeM.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;beschneit(c);schneeM.set(m,c)}return c};
+const DRAUSSEN=new Set(['kuehl','wc','gass2','box']),schneeM=new Map(),mitSchnee=m=>{if(Array.isArray(m)||m.transparent||m===hitM)return m;let c=schneeM.get(m);if(!c){c=m.clone();c.onBeforeCompile=m.onBeforeCompile;beschneit(c);schneeM.set(m,c)}return c};
 
 /* ---------- Boden ---------- */
 const G=860,N=2048,k=N/G,[dc,d2]=cnv(512);d2.fillStyle='#808080';d2.fillRect(0,0,512,512);
@@ -334,6 +334,26 @@ const roll=(p,it)=>{if(FUELLUNG[it.fu])for(let e=0;e<4;e++)auf(p,.17+(it.h-.185)
  for(const s of[-1,1]){for(const q of[-1,1]){tube([s*x,b,q*z],[s*x,t-c,q*z],.014,steel,p);tube([s*x,t-c,q*z],[s*x,t,q*(z-c)],.014,steel,p);const w=mesh(new T.CylinderGeometry(.055,.055,.03,16),white,p);w.rotation.z=Math.PI/2;w.position.set(s*(x-.06),.055,q*(z-.09));box(p,steel,.05,.08,.05,s*(x-.06),.06,q*(z-.09))}tube([s*x,t,c-z],[s*x,t,z-c],.014,steel,p);gitter(p,2*z,t-c-b,s*x,(t-c+b)/2,0,Math.PI/2)}
  gitter(p,2*x,t-c-b,0,(t-c+b)/2,-z,0);tube([-x,t-c,-z],[x,t-c,-z],.012,steel,p);
  for(let i=1;i<4;i++){const y=b+(t-b)*i/4;box(p,steel,2*x-.02,.018,2*z-.02,0,y,0);tube([-x,y+.03,z],[x,y+.03,z],.009,steel,p,6)}};
+/* Essensausgabe: zwei Bierbänke nebeneinander, darauf ein Topf mit Deckel, ein offener Topf mit Kelle und drei GN-Behälter 1/1 */
+const speiseM=[mat(0xb5502a,.7),mat(0xe8dcb0,.8),mat(0x8fae4a,.8),mat(0xc98a3a,.8)];
+const ausgabe=p=>{for(const q of[-1,1])bierbank(p,q*.126);auf(p,.47,0,g=>{auf(g,0,0,q=>{q.position.x=-.82;pott(q,POT[70],0)});
+ const {d,h}=POT[70],x=-.32,r=d/2;cyl(g,steel,r,r,h,x,0,0,32);cyl(g,speiseM[0],r-.012,r-.012,.003,x,h,0,32);const o=ringAt(g,inox,r,.006,h+.003);o.position.x=x;for(const s of[-1,1])tube([x+s*(r+.03),h*.82,-.06],[x+s*(r+.03),h*.82,.06],.01,inox,g,6);tube([x+.05,h,.02],[x+.16,h+.17,.08],.007,inox,g,6);
+ for(const[i,u]of[.17,.52,.87].entries()){gn(g,u,0,.325,.53,.15,1);box(g,speiseM[i+1],.275,.1,.48,u,.01,0)}})};
+/* Spültisch: Becken links, Ablage mit Tropfrillen rechts, Hahn hinten */
+const spueltisch=p=>{legs(p,steel,1.4,.88,.7);const x=-.35;box(p,steel,.62,.03,.62,x,.6,0);for(const s of[-1,1]){box(p,steel,.66,.29,.02,x,.6,s*.32);box(p,steel,.02,.29,.66,x+s*.32,.6,0);box(p,steel,.7,.02,.04,x,.88,s*.33);box(p,steel,.03,.02,.7,x+s*.335,.88,0)}
+ box(p,steel,.7,.02,.7,.35,.88,0);for(let i=0;i<9;i++)box(p,inox,.56,.006,.012,.36,.9,-.24+i*.06);for(const s of[-1,1])box(p,steel,1.3,.03,.03,0,.25,s*.3);box(p,steel,1.3,.015,.6,0,.27,0);tube([x,.9,-.32],[x,1.2,-.32],.015,knot,p);tube([x,1.2,-.32],[x,1.17,-.08],.015,knot,p);tube([x,.6,0],[x,.32,0],.025,dark,p)};
+/* Gas-Durchlauferhitzer, vorn am Gitter eines Rollwagens befestigt */
+const schlauchB=mat(0x2f6fb5,.6),erhitzer=p=>{const z=.205;auf(p,0,-.115,q=>{q.rotation.y=Math.PI;roll(q,{w:.72,l:.82,h:1.65})});for(const y of[.84,1.32])box(p,steel,.62,.035,.02,0,y,z+.1);
+ box(p,white,.38,.62,.17,0,.78,z+.195);box(p,dark,.2,.07,.004,0,1.12,z+.281);box(p,inox,.3,.03,.12,0,1.4,z+.195);for(let i=0;i<5;i++)box(p,dark,.24,.006,.003,0,1.3+i*.016,z+.281);for(const x of[-.09,.09])cyl(p,dark,.022,.022,.022,x,.92,z+.29,16).rotation.x=Math.PI/2;
+ let k=0;for(const[x,m]of[[-.12,schlauchB],[0,orange],[.12,red]]){tube([x,.72,z+.195],[x,.79,z+.195],.012,messM,p,8);tube([x,.72,z+.195],[x*1.5,.3,z+.2],.012,m,p,8);tube([x*1.5,.3,z+.2],[x*2.2,.012,z+.12-.02*k++],.012,m,p,8)}};
+/* Handwaschbecken aus dem Baumarkt auf zwei Klappböcken, darunter eine Baustoffwanne für das Abwasser */
+const keramM=mat(0xf4f4f1,.25,{side:T.DoubleSide}),handbecken=p=>{for(const q of[-1,1]){const x=q*.36;box(p,wd,.06,.05,.66,x,.7,0);for(const s of[-1,1])for(const z of[-.27,.27])latte(p,wd,[x+s*.13,0,z],[x+s*.015,.72,z],.03,.045);for(const s of[-1,1])box(p,wd2,.02,.05,.5,x+s*.095,.2,0);tube([x-.09,.24,.27],[x+.09,.24,.27],.005,steel,p,5)}
+ for(const z of[-.25,.25])box(p,wd2,.96,.03,.08,0,.75,z);
+ const Y=.79,a=.29,b=.225,F=(k,y)=>(u=>[Math.sign(Math.cos(u))*Math.abs(Math.cos(u))**.55*a*k,Y+y,Math.sign(Math.sin(u))*Math.abs(Math.sin(u))**.55*b*k]),R=[F(.45,-.09),F(.85,-.03),F(1,.1),F(1,.13),F(.86,.13),F(.76,.04),F(.4,-.02),F(.001,-.025)];surf((u,v)=>{const t=v*(R.length-1),i=Math.min(R.length-2,Math.floor(t)),f=t-i,A=R[i](u*6.2832),B=R[i+1](u*6.2832);return A.map((q,k)=>q+(B[k]-q)*f)},32,14,(u,v)=>[u,v],keramM,p);
+ box(p,keramM,.5,.045,.1,0,Y+.09,-.2);tube([0,Y+.13,-.2],[0,Y+.24,-.2],.014,silberM,p,10);tube([0,Y+.24,-.2],[0,Y+.22,-.07],.011,silberM,p,10);tube([0,Y+.25,-.2],[0,Y+.275,-.12],.007,silberM,p,8);cyl(p,dark,.022,.022,.004,0,Y-.022,0,14);tube([0,Y-.08,0],[0,.2,0],.02,white,p,10);tube([.03,Y+.1,-.24],[.2,.02,-.33],.01,schlauchB,p,8);
+ auf(p,0,0,g=>{g.rotation.y=Math.PI/2;wanne(g,0,0,.56,.38,.28,tubD)})},tubD=mat(0x1d1f21,.75,{side:T.DoubleSide});
+/* Gasflasche 11 kg mit Kragen */
+const gas11=p=>{cyl(p,red,.125,.125,.03,0,0,0,24);cyl(p,red,.15,.15,.38,0,.03,0,28);cyl(p,red,.15,.06,.07,0,.41,0,28);cyl(p,messM,.02,.02,.06,0,.48,0,12);tube([0,.525,0],[.05,.525,0],.012,messM,p,8);cyl(p,dark,.025,.025,.015,0,.54,0,14);const g=new T.CylinderGeometry(.085,.085,.12,24,1,true,.5,5.3);mesh(g,kragM,p).position.y=.53},kragM=mat(0xb93322,.6,{side:T.DoubleSide});
 /* Klappbares Handwaschbecken nach Foto: zwei Holzböcke mit Drehbolzen, Hahnbalken mit Ablage, Plane als Rinne zwischen zwei Stangen */
 const holzA=mat(0x8f8068,.9),holzN=mat(0xd9ad6b,.75),lackG=mat(0xf2d318,.7),lackN=mat(0x2f9a3c,.7),planG=mat(0xf0a527,.6,{side:T.DoubleSide}),planS=mat(0x23262a,.6,{side:T.DoubleSide}),seilR=mat(0xe2502f,.8),rohrS=mat(0x17191b,.45);
 const latte=(p,m,a,b,w,d)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),o=mesh(new T.BoxGeometry(w,v.length(),d),m,p);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o};
@@ -376,8 +396,8 @@ const C=[
  ['Küche','tisch','Arbeitstisch',2,.7,.9,(p,i)=>{legs(p,steel,i.w,.88,i.l);box(p,steel,i.w,.03,i.l,0,.87,0);box(p,steel,i.w-.1,.02,i.l-.1,0,.25,0)},{size:1}],
  ['Küche','kocher','Hockerkocher mit Topf',.6,.6,1,(p,it)=>{if(it.v)return kocher(p,it);legs(p,dark,.58,.42,.58,.02);box(p,dark,.58,.05,.58,0,.4,0);cyl(p,steel,.27,.27,.48,0,.46,0,28);cyl(p,steel,.28,.27,.03,0,.94,0,28);cyl(p,dark,.03,.03,.05,0,.97,0,10);for(const s of[-1,1])tube([s*.27,.8,-.06],[s*.27,.8,.06],.02,dark,p)}],
  ['Küche','paella','Paellabrenner mit Pfanne 90 cm',1.04,1.04,.84,paella],
- ['Küche','spuele','Spültisch, 2 Becken',1.4,.7,.95,p=>{legs(p,steel,1.4,.88,.7);for(const x of[-.35,.35]){box(p,steel,.62,.03,.62,x,.6,0);for(const s of[-1,1]){box(p,steel,.62,.3,.02,x,.6,s*.31);box(p,steel,.02,.3,.62,x+s*.31,.6,0)}}tube([0,.9,-.3],[0,1.2,-.3],.015,knot,p);tube([0,1.2,-.3],[0,1.2,-.05],.015,knot,p)}],
- ['Küche','ausgabe','Ausgabetheke',3,.8,1.1,(p,i)=>{box(p,wd,i.w,.95,.04,0,0,i.l/2-.02);legs(p,wd2,i.w,.98,i.l,.03);box(p,wd,i.w,.04,i.l,0,.98,0)},{size:1}],
+ ['Küche','spuele','Spültisch, Becken links, Ablage rechts',1.4,.7,.95,spueltisch],
+ ['Küche','ausgabe','Ausgabe: Doppelbank mit Töpfen und GN',2.2,.5,1.05,ausgabe,{bb:2}],
  ['Möbel','btisch','Biertisch 220 × 50 cm',2.2,.5,.77,(p,i)=>{biertisch(p,.5);zweck(p,i,[[.77,.5]])},{zw:1,bt:1}],
  ['Möbel','btisch70','Biertisch 220 × 70 cm',2.2,.7,.77,(p,i)=>{biertisch(p,.7);zweck(p,i,[[.77,.7]])},{zw:1,bt:1}],
  ['Möbel','bbank','Bierbank 220 × 25 cm',2.2,.25,.47,(p,i)=>{bierbank(p);zweck(p,i,[[.47,.25]])},{zw:1,bb:1}],
@@ -390,9 +410,9 @@ const C=[
  ['Wasser','ibc','Trinkwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,pvc)],
  ['Wasser','ibcab','Abwasser-IBC 1000 l',1.2,1,1.16,p=>tank(p,mat(0x7a7466,.7))],
  ['Wasser','stand','Hydrant mit Standrohr',.5,.5,1.1,p=>{cyl(p,dark,.2,.2,.03);cyl(p,red,.04,.04,.95);tube([-.18,.85,0],[.18,.85,0],.035,red,p);for(const s of[-1,1])cyl(p,steel,.03,.03,.09,s*.18,.86,0)}],
- ['Wasser','zapf','Zapfstelle, 4 Hähne',1.2,.6,1.2,p=>{legs(p,steel,1.2,.75,.6);box(p,steel,1.2,.12,.6,0,.68,0);tube([-.6,1.1,-.1],[.6,1.1,-.1],.025,blue,p);for(let i=0;i<4;i++)tube([-.45+i*.3,1.1,-.1],[-.45+i*.3,1,.05],.015,steel,p);for(const s of[-1,1])tube([s*.55,.75,-.1],[s*.55,1.1,-.1],.02,steel,p)}],
- ['Wasser','warm','Warmwassergerät',.8,.7,1.6,p=>{legs(p,steel,.8,.7,.7);box(p,white,.6,.8,.3,0,.75,0);cyl(p,steel,.06,.06,.3,0,1.55,0);tube([-.15,.4,0],[-.15,.75,0],.02,blue,p);tube([.15,.4,0],[.15,.75,0],.02,red,p)}],
- ['Wasser','hwb','Handwaschbecken',.45,.4,1.2,p=>{legs(p,steel,.45,.84,.4,.013);box(p,steel,.43,.02,.38,0,.3,0);box(p,white,.45,.02,.4,0,.72,0);for(const s of[-1,1]){box(p,white,.45,.14,.025,0,.72,s*.187);box(p,white,.025,.14,.35,s*.212,.72,0)}box(p,wasserM,.4,.004,.35,0,.77,0).castShadow=false;box(p,steel,.45,.3,.015,0,.84,-.195);tube([0,.84,-.17],[0,1.05,-.17],.012,knot,p);tube([0,1.05,-.17],[0,1.03,-.03],.012,knot,p);cyl(p,white,.03,.03,.13,.16,.86,-.16,12);cyl(p,dark,.01,.01,.04,.16,.99,-.16,8);tube([0,.72,0],[0,.3,0],.02,dark,p)}],
+ ['Wasser','zapf','Zapfstelle, 4 Hähne',1.2,.6,1.2,p=>{legs(p,steel,1.2,.75,.6);box(p,steel,1.2,.12,.6,0,.68,0);tube([-.6,1.1,-.1],[.6,1.1,-.1],.025,blue,p);for(let i=0;i<4;i++)tube([-.45+i*.3,1.1,-.1],[-.45+i*.3,1,.05],.015,steel,p);for(const s of[-1,1])tube([s*.55,.75,-.1],[s*.55,1.1,-.1],.02,steel,p)},{alt:1}],
+ ['Wasser','warm','Durchlauferhitzer am Rollwagen',.72,1.05,1.65,erhitzer],
+ ['Wasser','hwb','Handwaschbecken auf Klappböcken',.98,.7,1.06,handbecken],
  ['Wasser','klapp','Klapp-Handwaschbecken, 3 Hähne',1.7,.95,1.42,klappbecken],
  ['Wasser','pump','Abwasserpumpe in Baustoffwanne',.79,.5,.5,p=>{wanne(p,0,0,.75,.46,.32);cyl(p,blue,.085,.095,.2,-.12,.03,0,20);cyl(p,dark,.09,.09,.03,-.12,.02,0,20);cyl(p,dark,.06,.085,.05,-.12,.23,0,20);tube([-.17,.28,0],[-.07,.28,0],.012,dark,p);const h=(L,r,m)=>{for(let i=1;i<L.length;i++)tube(L[i-1],L[i],r,m,p,10)};h([[-.03,.08,0],[.03,.12,0],[.05,.4,0],[.12,.47,0],[.24,.47,0],[.36,.38,0],[.42,.2,0],[.43,.03,0]],.022,mat(0x8a6a3c,.7));h([[-.12,.28,.03],[-.16,.42,.12],[-.2,.37,.24],[-.22,.02,.28]],.007,dark);const o=mesh(new T.SphereGeometry(.045,14,10),orange,p);o.position.set(.12,.21,.1)}],
  ['Wasser','fett','Fettabscheider',.9,.6,.6,p=>{box(p,mat(0x6a6f66),.9,.55,.6);box(p,steel,.86,.04,.56,0,.55,0)}],
@@ -400,7 +420,7 @@ const C=[
  ['Strom','vert','Stromverteiler',.6,.5,1.1,p=>{legs(p,dark,.6,.35,.5);box(p,orange,.6,.7,.4,0,.35,0);for(let i=0;i<6;i++){const o=cyl(p,i<3?red:blue,.05,.05,.05,-.18+(i%3)*.18,.5+(i/3|0)*.22,.2,12);o.rotation.x=Math.PI/2}}],
  ['Strom','sich','Sicherungskasten',.45,.3,1.4,p=>{for(const x of[-.16,.16]){tube([x,0,-.04],[x,1.35,-.04],.016,steel,p);tube([x,.02,-.14],[x,.02,.14],.016,steel,p)}box(p,mat(0xb9bec1,.5),.42,.56,.17,0,.8,.04);box(p,deckM,.34,.13,.006,0,1.14,.126);for(let i=0;i<7;i++)box(p,white,.036,.08,.012,-.135+i*.045,1.165,.128);for(let i=0;i<7;i++)box(p,i<1?red:blue,.012,.03,.012,-.135+i*.045,1.19,.137);for(let i=0;i<3;i++){const o=cyl(p,i<1?red:blue,.045,.045,.05,-.13+i*.13,.93,.125,18);o.rotation.x=Math.PI/2}const b=mesh(new T.ShapeGeometry(new T.Shape([[.012,.05],[-.032,-.008],[-.004,-.008],[-.014,-.05],[.032,.012],[.004,.012]].map(q=>new T.Vector2(...q)))),deckM,p,false),v=box(p,mat(0xf5c518,.5),.13,.13,.004,.12,1.0-.0,.127);v.visible=true;b.position.set(.12,1.065,.1315)}],
  ['Strom','mast','Lichtmast 4 m',.9,.9,4.1,p=>{for(let i=0;i<3;i++){const a=i*2.094;tube([Math.sin(a)*.45,0,Math.cos(a)*.45],[0,.9,0],.02,steel,p)}tube([0,.1,0],[0,4,0],.025,steel,p);box(p,lampM,.5,.18,.12,0,3.95,.05)},{lamp:1}],
- ['Gas','gass1','Gasschrank, 1 Flasche',.46,.4,1.485,gasschrank,{kind:'schrank'}],
+ ['Gas','gass1','Gasflasche 11 kg',.3,.3,.59,gas11],
  ['Gas','gass2','Gasschrank, 2 Flaschen',.835,.4,1.485,gasschrank,{kind:'schrank'}],
  ['Gas','gas','Gasflasche 33 kg',.32,.32,1.3,p=>flasche(p)],
  ['Platz','wc','Mobiltoilette',1.1,1.1,2.3,p=>{box(p,blue,1.1,2.1,1.1);box(p,white,1.12,.12,1.12,0,2.1,0);box(p,white,.75,1.9,.02,0,.1,.555);box(p,dark,.05,.12,.03,.28,1,.57)}],
