@@ -36,6 +36,8 @@ Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https:/
 
 Trinkwasser, Warmwasser, Abwasser, Strom und Gas lassen sich mit Objekten verbinden: beim Zeichnen das Objekt antippen oder später einen Punkt der Leitung darauf ziehen. Der Punkt sitzt dann am Rand des Objekts und geht beim Verschieben und Drehen mit. Lösen: Punkt wegziehen oder „Lösen“ wählen. „Andocken“ schaltet das Ganze ab. An Zelte selbst wird nicht angedockt.
 
+Bei Trinkwasser, Warmwasser und Abwasser gibt es dazu Y-Stücke und Absperrhähne. Ein Y-Stück entsteht, wenn ein Punkt einer Leitung auf einer anderen Leitung gleicher Art sitzt, oder über „Y-Stück“ an der gewählten Leitung. Absperrhähne setzt du beim Zeichnen am letzten Punkt oder später an jeder Stelle; ziehen verschiebt sie. Beides steht in der Materialliste und im PDF.
+
 ## Aufbau
 
 | Datei | Aufgabe |

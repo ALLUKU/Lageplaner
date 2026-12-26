@@ -476,14 +476,19 @@ const makeItem=it=>{const c=byT[it.t];if(!c)return null;const p=new T.Group();c.
 const pose=p=>{const i=p.userData.it;p.position.set(i.x,0,i.z);p.rotation.y=(180-i.r)*Math.PI/180};
 const kill=p=>{const l=p.userData.lamp;if(l)lamps.splice(lamps.indexOf(l),1);dispose(p)};
 const len=P=>{let s=0;for(let i=2;i<P.length;i+=2)s+=Math.hypot(P[i]-P[i-2],P[i+1]-P[i-1]);return s};
-const makeLine=(ln,fat)=>{const q=LT[ln.t],g=new T.Group(),P=ln.p;g.userData={ln};if(!q)return g;
+/* Y-Stück: Rohrstück in Richtung der durchgehenden Leitung (w0) mit Abzweig in Richtung w1. Absperrhahn: Kugelhahn mit rotem Hebel */
+const mitteH=f=>f>1?.13:.045,muffe=(p,m,x,z,w,f)=>{const g=new T.Group();g.position.set(x,mitteH(f),z);g.rotation.y=w;p.add(g);return(a,b,r,q=m)=>tube([0,0,a*f],[0,0,b*f],r*f,q,g,14)};
+const yStueck=(p,m,x,z,w0,w1,f)=>{const a=muffe(p,m,x,z,w0,f),b=muffe(p,m,x,z,w1,f);a(-.17,.17,.062);for(const s of[-1,1])a(s*.13,s*.18,.076,steel);b(0,.19,.062);b(.15,.2,.076,steel)};
+const hahn=(p,x,z,w,f)=>{const a=muffe(p,messM,x,z,w,f);a(-.12,.12,.06);for(const s of[-1,1])a(s*.09,s*.14,.078);const g=new T.Group();g.position.set(x,0,z);g.rotation.y=w;p.add(g);const k=mesh(new T.SphereGeometry(.082*f,14,10),messM,g);k.position.y=mitteH(f);cyl(g,steel,.018*f,.018*f,.07*f,0,.115*f,0,10);box(g,red,.05*f,.022*f,.26*f,0,.18*f,.09*f)};
+const makeLine=(ln,fat,W0=[])=>{const q=LT[ln.t],g=new T.Group(),P=ln.p;g.userData={ln};if(!q)return g;
  for(let i=2;i<P.length;i+=2){const a=[P[i-2],P[i-1]],b=[P[i],P[i+1]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.01)continue;const an=Math.atan2(b[0]-a[0],b[1]-a[1]),cx=(a[0]+b[0])/2,cz=(a[1]+b[1])/2;
   if(ln.t==='weg'){const o=mesh(new T.PlaneGeometry(3.5,l+(i<P.length-2?1:0)),q.m,g,false);o.rotation.set(-Math.PI/2,0,an);o.position.set(cx,.03+i*.0004,cz)}
   else if(ln.t==='zaun'){const n=Math.max(1,Math.ceil(l/3.5-.02)),s=l/n;for(let j=0;j<n;j++){const o=new T.PlaneGeometry(s-.08,1.85),uv=o.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)*14,uv.getY(v)*8);const f=mesh(o,wire,g),k=(j+.5)/n;f.position.set(a[0]+(b[0]-a[0])*k,1.05,a[1]+(b[1]-a[1])*k);f.rotation.y=an-Math.PI/2}for(let j=0;j<=n;j++){const k=j/n,x=a[0]+(b[0]-a[0])*k,z=a[1]+(b[1]-a[1])*k;tube([x,0,z],[x,2,z],.022,steel,g,6);const f=box(g,plate,.22,.13,.65,x,0,z);f.rotation.y=an+Math.PI/2}
    if(fat)tube([a[0],.16,a[1]],[b[0],.16,b[1]],.13,LT.zaun.f,g,6)}
   else{const r=fat?.13:ln.t==='mass'?.025:.045,y=ln.t==='mass'?.12:r;tube([a[0],y,a[1]],[b[0],y,b[1]],r,q.m,g,8);if(i<P.length-2||ln.t==='mass'){const s=mesh(new T.SphereGeometry(r*(ln.t==='mass'?2.2:1.02),10,8),q.m,g);s.position.set(b[0],y,b[1])}if(i===2&&ln.t==='mass'){const s=mesh(new T.SphereGeometry(r*2.2,10,8),q.m,g);s.position.set(a[0],y,a[1])}}}
  /* Kupplung an jedem Punkt, der an einem Objekt hängt */
- (ln.d||[]).forEach((d,k)=>{if(!d)return;const r=fat?.2:.085;cyl(g,q.m,r,r,.05,P[k*2],0,P[k*2+1],18);cyl(g,steel,r*.6,r*.6,.12,P[k*2],0,P[k*2+1],14)});
+ (ln.d||[]).forEach((d,k)=>{if(!d)return;if(d[3]==='y'){const n=k?k-1:1;return yStueck(g,q.m,P[k*2],P[k*2+1],W0[k]||0,P.length>2?Math.atan2(P[n*2]-P[k*2],P[n*2+1]-P[k*2+1]):(W0[k]||0)+.8,fat?2.4:1)}const r=fat?.2:.085;cyl(g,q.m,r,r,.05,P[k*2],0,P[k*2+1],18);cyl(g,steel,r*.6,r*.6,.12,P[k*2],0,P[k*2+1],14)});
+ for(const[k,f]of ln.h||[]){const s=HELF.aufLinie(P,k,f);if(s)hahn(g,...s,fat?2.4:1)}
  plan.add(g);return g};
 const showTrees=v=>{env&&env.traverse(o=>{if(o.name==='tree')o.visible=v});shadow()};
 const showSkin=v=>{for(const g of plan.children)for(const o of g.children)if(o.name==='skin')o.visible=v&&!g.userData.it?.hs;shadow()};
