@@ -295,6 +295,32 @@ const m90a=(p,i)=>{const w=i.w,H=i.h,db=1.95,l=Math.max(4,i.l),zv=l/2,at=z=>zv-z
  for(const q of[-1,1]){tube([q*.38,.7,at(fa-.55)],[0,.72,at(.12)],.045,frameM,p,8);tyre(p,q*(w/2-.03),at(fa),.5,1);tyre(p,q*(w/2-.03),at(ra),.5,1);box(p,red,.32,.12,.04,q*(w/2-.35),.7,at(l-.05));box(p,orange,.02,.05,.1,q*(w/2+.01),1.1,at(db+b/2))}
  {const o=mesh(new T.TorusGeometry(.06,.022,8,20),steel,p);o.rotation.x=Math.PI/2;o.position.set(0,.72,at(.07))}tube([.1,.95,at(fa-.5)],[.06,.85,at(.3)],.014,dark,p,6);tube([-.1,.95,at(fa-.5)],[-.06,.85,at(.3)],.014,red,p,6);
  seite(p,w,at(ra-.75),at(fa+.75));stuetze(p,w,at(l-.35),1.15);box(p,frameM,w-.3,.12,.1,0,.5,at(l-.08));{const o=mesh(new T.CylinderGeometry(.48,.48,.24,24),tyreM,p);o.position.set(0,.55,at((fa+ra)/2))}};
+/* Hockerkocher nach Typ, Maße und Töpfe stehen in helfer.js */
+const{KO,POT}=HELF;
+const iron=mat(0x3b3e42,.55,{metalness:.3}),inox=mat(0xc9cdcf,.3,{metalness:.35}),brass=mat(0xc79a45,.4,{metalness:.4});
+const bar=(p,m,a,b,w,h,y)=>{const o=box(p,m,w,h,Math.hypot(b[0]-a[0],b[1]-a[1]),(a[0]+b[0])/2,y,(a[1]+b[1])/2);o.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);return o};
+const ringAt=(p,m,r,t,y)=>{const o=mesh(new T.TorusGeometry(r,t,8,28),m,p);o.rotation.x=Math.PI/2;o.position.y=y;return o};
+const pott=(p,q,y)=>{const r=q.d/2;cyl(p,steel,r,r,q.h,0,y,0,32);cyl(p,inox,r+.012,r+.012,.015,0,y+q.h,0,32);tube([-.05,y+q.h+.05,0],[.05,y+q.h+.05,0],.008,inox,p,6);for(const s of[-1,1]){tube([s*.05,y+q.h,0],[s*.05,y+q.h+.05,0],.008,inox,p,6);tube([s*(r+.035),y+q.h*.82,-.06],[s*(r+.035),y+q.h*.82,.06],.01,inox,p,6);for(const z of[-.06,.06])tube([s*(r-.01),y+q.h*.82,z],[s*(r+.035),y+q.h*.82,z],.01,inox,p,6)}};
+const kocher=(p,it)=>{const k=KO[it.v],b=k.b/2,y=k.y,M=it.v==='silber'?inox:it.v==='ring'?dark:iron,t=it.v==='ring'?.03:.045,e=b-t/2,own=it.v==='s3'||it.v==='s1',top=y-.025;
+ for(const s of[-1,1]){box(p,M,k.b,.04,t,0,top-.04,s*e);box(p,M,t,.04,k.b-2*t,s*e,top-.04,0);for(const z of[-1,1]){box(p,M,t,top-.04,t,s*e,0,z*e);if(it.v==='silber')box(p,dark,t+.008,.025,t+.008,s*e,0,z*e)}
+  if(it.v!=='ring')box(p,M,t*.5,.03,k.b-2*t,s*e,y*(own?.55:.22),0);if(it.v!=='ring')box(p,M,k.b-2*t,.03,t*.5,0,y*(own?.55:.22),s*e)}
+ const R0=it.v==='s3'?.13:it.v==='ring'?.12:.09;for(let i=0;i<(it.v==='s3'?8:4);i++){const a=Math.PI/4*(it.v==='s3'?i:2*i+1),c=Math.cos(a),s=Math.sin(a),q=e/Math.max(Math.abs(c),Math.abs(s));bar(p,M,[c*q,s*q],[c*R0,s*R0],it.v==='ring'?.03:.012,own?.045:.025,top-(own?.02:0))}
+ const by=y-.1,head=(x,z)=>{cyl(p,dark,.032,.032,.055,x,by,z,16);cyl(p,inox,.024,.024,.006,x,by+.055,z,16)};
+ if(it.v==='s3'){ringAt(p,dark,.1,.02,by-.01);for(let i=0;i<3;i++){const a=i*2.094-Math.PI/2;head(Math.cos(a)*.1,Math.sin(a)*.1)}}
+ if(it.v==='s1')head(0,0);
+ if(it.v==='silber'){cyl(p,dark,.05,.06,.05,0,by-.01,0,24);cyl(p,brass,.065,.06,.02,0,by+.04,0,28);box(p,inox,.1,.17,.015,0,y-.22,b);const o=cyl(p,dark,.028,.024,.035,0,0,0,18);o.rotation.x=Math.PI/2;o.position.set(0,y-.16,b+.025);return void(POT[it.pot]&&pott(p,POT[it.pot],y))}
+ if(it.v==='ring')for(const r of[.05,.068,.086])ringAt(p,dark,r,.012,by+.03);
+ const g=by+(it.v==='ring'?.03:-.01),z0=it.v==='s3'?.1:it.v==='ring'?.08:0;tube([0,g,z0],[0,g,b+.13],.014,dark,p);tube([0,g,b+.13],[0,g,b+.18],.013,brass,p);tube([-.045,g,b+.15],[.045,g,b+.15],.011,brass,p);tube([0,g,b+.18],[0,g,b+.2],.022,own?inox:dark,p,14);tube([.045,g,b+.15],[.065,g,b+.15],.015,red,p,12);
+ if(POT[it.pot])pott(p,POT[it.pot],y)};
+/* Lager: Deckelfass mit Spannring, Rollwagen mit Zwischenböden */
+const fassM=mat(0x1f5fb8,.45);
+const fass=(p,it)=>{const r=it.w/2,h=it.h;mesh(new T.LatheGeometry([[0,0],[r*.8,0],[r*.86,.015],[r*.97,h*.25],[r,h*.45],[r*.98,h*.65],[r*.88,h*.86],[r*.88,h*.92]].map(q=>new T.Vector2(...q)),28),fassM,p);cyl(p,knot,r*.93,r*.93,.022,0,h*.9,0,28);cyl(p,dark,r*.92,r*.92,h*.08,0,h*.92,0,28);
+ for(const s of[-1,1]){const x=s*(r+.012),y=h*.76;tube([x,y,-.05],[x,y,.05],.01,dark,p,6);for(const z of[-.05,.05])tube([s*r*.9,y+.03,z],[x,y,z],.009,dark,p,5)}};
+const gitter=(p,w,h,x,y,z,ry)=>{const o=new T.PlaneGeometry(w,h),uv=o.attributes.uv;for(let v=0;v<uv.count;v++)uv.setXY(v,uv.getX(v)*Math.round(w/.12),uv.getY(v)*Math.round(h/.2));const f=mesh(o,wire,p);f.position.set(x,y,z);f.rotation.y=ry};
+const roll=(p,it)=>{const x=it.w/2-.02,z=it.l/2-.02,b=.17,t=it.h-.015,c=.1;box(p,green,it.w,.035,it.l,0,b-.035,0);
+ for(const s of[-1,1]){for(const q of[-1,1]){tube([s*x,b,q*z],[s*x,t-c,q*z],.014,steel,p);tube([s*x,t-c,q*z],[s*x,t,q*(z-c)],.014,steel,p);const w=mesh(new T.CylinderGeometry(.055,.055,.03,16),white,p);w.rotation.z=Math.PI/2;w.position.set(s*(x-.06),.055,q*(z-.09));box(p,steel,.05,.08,.05,s*(x-.06),.06,q*(z-.09))}tube([s*x,t,c-z],[s*x,t,z-c],.014,steel,p);gitter(p,2*z,t-c-b,s*x,(t-c+b)/2,0,Math.PI/2)}
+ gitter(p,2*x,t-c-b,0,(t-c+b)/2,-z,0);tube([-x,t-c,-z],[x,t-c,-z],.012,steel,p);
+ for(let i=1;i<4;i++){const y=b+(t-b)*i/4;box(p,steel,2*x-.02,.018,2*z-.02,0,y,0);tube([-x,y+.03,z],[x,y+.03,z],.009,steel,p,6)}};
 /* Klappbares Handwaschbecken nach Foto: zwei Holzböcke mit Drehbolzen, Hahnbalken mit Ablage, Plane als Rinne zwischen zwei Stangen */
 const holzA=mat(0x8f8068,.9),holzN=mat(0xd9ad6b,.75),lackG=mat(0xf2d318,.7),lackN=mat(0x2f9a3c,.7),planG=mat(0xf0a527,.6,{side:T.DoubleSide}),planS=mat(0x23262a,.6,{side:T.DoubleSide}),seilR=mat(0xe2502f,.8),rohrS=mat(0x17191b,.45);
 const latte=(p,m,a,b,w,d)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),v=B.clone().sub(A),o=mesh(new T.BoxGeometry(w,v.length(),d),m,p);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());return o};
@@ -330,9 +356,12 @@ const C=[
  ['Boden','platte','Bodenplatten 1 × 1 m',6,6,.04,(p,i)=>tiles(p,i.w,i.l,1,.06,.012,plate),{size:1,floor:1}],
  ['Boden','fahr','Fahrplatte 3 × 1 m',1,3,.04,(p,i)=>box(p,plate2,1,.06,3),{}],
  ['Lager','pal','Europalette',.8,1.2,.144,(p,it)=>{for(let i=0;i<5;i++)box(p,wd,.12,.022,1.2,-.34+i*.17,.122,0);for(const z of[-.53,0,.53]){box(p,wd2,.8,.022,.1,0,.1,z);for(const x of[-.33,0,.33])box(p,wd2,.1,.1,.12,x,0,z)};beladen(p,it)},{pal:1}],
+ ['Lager','fass30','Blaues Fass 30 l',.32,.32,.51,fass],
+ ['Lager','fass60','Blaues Fass 60 l',.4,.4,.62,fass],
+ ['Lager','roll','Rollwagen, 4 Ebenen',.72,.82,1.65,roll],
  ['Boden','flaeche','Freie Fläche',4,4,.02,(p,i)=>{const o=mesh(new T.PlaneGeometry(i.w,i.l),custom,p,false);o.rotation.x=-Math.PI/2;o.position.y=.066},{size:1}],
  ['Küche','tisch','Arbeitstisch',2,.7,.9,(p,i)=>{legs(p,steel,i.w,.88,i.l);box(p,steel,i.w,.03,i.l,0,.87,0);box(p,steel,i.w-.1,.02,i.l-.1,0,.25,0)},{size:1}],
- ['Küche','kocher','Hockerkocher mit Topf',.6,.6,1,p=>{legs(p,dark,.58,.42,.58,.02);box(p,dark,.58,.05,.58,0,.4,0);cyl(p,steel,.27,.27,.48,0,.46,0,28);cyl(p,steel,.28,.27,.03,0,.94,0,28);cyl(p,dark,.03,.03,.05,0,.97,0,10);for(const s of[-1,1])tube([s*.27,.8,-.06],[s*.27,.8,.06],.02,dark,p)}],
+ ['Küche','kocher','Hockerkocher mit Topf',.6,.6,1,(p,it)=>{if(it.v)return kocher(p,it);legs(p,dark,.58,.42,.58,.02);box(p,dark,.58,.05,.58,0,.4,0);cyl(p,steel,.27,.27,.48,0,.46,0,28);cyl(p,steel,.28,.27,.03,0,.94,0,28);cyl(p,dark,.03,.03,.05,0,.97,0,10);for(const s of[-1,1])tube([s*.27,.8,-.06],[s*.27,.8,.06],.02,dark,p)}],
  ['Küche','paella','Paellabrenner mit Pfanne 90 cm',1.04,1.04,.84,paella],
  ['Küche','spuele','Spültisch, 2 Becken',1.4,.7,.95,p=>{legs(p,steel,1.4,.88,.7);for(const x of[-.35,.35]){box(p,steel,.62,.03,.62,x,.6,0);for(const s of[-1,1]){box(p,steel,.62,.3,.02,x,.6,s*.31);box(p,steel,.02,.3,.62,x+s*.31,.6,0)}}tube([0,.9,-.3],[0,1.2,-.3],.015,knot,p);tube([0,1.2,-.3],[0,1.2,-.05],.015,knot,p)}],
  ['Küche','ausgabe','Ausgabetheke',3,.8,1.1,(p,i)=>{box(p,wd,i.w,.95,.04,0,0,i.l/2-.02);legs(p,wd2,i.w,.98,i.l,.03);box(p,wd,i.w,.04,i.l,0,.98,0)},{size:1}],
