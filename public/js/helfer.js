@@ -32,6 +32,9 @@ const magnet=(i,x,z,N,{zelt,fang=.2,raster=.05,voll}={})=>{const nah=N.map(n=>[M
  u=fange(u,a,v,b,1,2,zelt?.w);v=fange(v,b,u,a,2,1,zelt?.l);
  for(let k=0;k<3;k++){const t=L.find(([,p,q,c,d])=>a+c-Math.abs(u-p)>.01&&b+d-Math.abs(v-q)>.01);if(!t)break;const[n,p,q,c,d]=t,ou=a+c-Math.abs(u-p),ov=b+d-Math.abs(v-q);if(Math.min(ou,ov)>.35)break;if(ou<=ov)u+=(u<p?-1:1)*ou;else v+=(v<q?-1:1)*ov;an.add(n)}
  const[X,Z]=absp(F,u,v);return{x:X,z:Z,r,an:[...an]}};
+/* Andocken von Leitungen: Stelle am Rand eines Objekts als Anteil der halben Breite und Länge, damit sie beim Verschieben, Drehen und Ändern der Größe am Rand bleibt.
+   rand = nächste Stelle zu (x, z), ecke < 1 hält Abstand zu den Ecken; randpunkt = Lage dieser Stelle im Plan */
+const rand=(o,x,z,ecke=1)=>{const[u,v]=rel(o,x,z),a=o.w/2,b=o.l/2,k=q=>Math.round(Math.max(-ecke,Math.min(ecke,q))*1000)/1000;return Math.abs(u)-a>Math.abs(v)-b?[u<0?-1:1,k(v/b)]:[k(u/a),v<0?-1:1]},randpunkt=(o,a,b)=>absp(o,a*o.w/2,b*o.l/2);
 /* Partyzelt: Seitenwand je 2-m-Feld. wl/wr=false = ganze Seite weg, ws = einzelne fehlende Felder ('l0' … 'r4'), Feld 0 liegt an Tür 2 */
 const felder=i=>Math.max(1,Math.round(i.l/2)),wandAus=(i,s,k)=>i['w'+s]===false||!!i.ws?.includes(s+k);
 const wandSetzen=(i,s,k)=>{const n=felder(i),alle=[...Array(n).keys()],aus=new Set(alle.filter(q=>wandAus(i,s,q)));aus.has(k)?aus.delete(k):aus.add(k);const rest=(i.ws||[]).filter(q=>q[0]!==s);delete i['w'+s];if(aus.size===n)i['w'+s]=false;else rest.push(...[...aus].sort().map(q=>s+q));if(rest.length)i.ws=rest;else delete i.ws};
@@ -45,5 +48,5 @@ const POT={30:{d:.35,h:.32},50:{d:.4,h:.4},70:{d:.45,h:.45},100:{d:.5,h:.5},200:
 const koch=(v,pot=KO[v].pots.at(-1))=>{const k=KO[v],q=POT[pot],b=Math.max(k.b,q?q.d:0);return{v,pot:q?pot:0,w:b,l:b,h:Math.round((k.y+(q?q.h+.08:.03))*100)/100}};
 /* Gespeicherte Angaben prüfen: unbekannter Typ = bisheriger Kocher ohne Typ, unpassender Topf = keiner */
 const kochOk=(v,pot)=>typeof v==='string'&&Object.hasOwn(KO,v)?{v,pot:KO[v].pots.includes(pot)?pot:0}:{};
-globalThis.HELF={auffrischen,KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
+globalThis.HELF={rand,randpunkt,auffrischen,KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
 }

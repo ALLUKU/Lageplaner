@@ -32,6 +32,10 @@ Danach testet und veröffentlicht jeder Push auf `main` automatisch nach https:/
 | Entf | gewähltes Objekt löschen |
 | Strg + Z, Strg + Umschalt + Z | rückgängig, wiederholen |
 
+## Leitungen an Objekte anschließen
+
+Trinkwasser, Warmwasser, Abwasser, Strom und Gas lassen sich mit Objekten verbinden: beim Zeichnen das Objekt antippen oder später einen Punkt der Leitung darauf ziehen. Der Punkt sitzt dann am Rand des Objekts und geht beim Verschieben und Drehen mit. Lösen: Punkt wegziehen oder „Lösen“ wählen. „Andocken“ schaltet das Ganze ab. An Zelte selbst wird nicht angedockt.
+
 ## Aufbau
 
 | Datei | Aufgabe |
