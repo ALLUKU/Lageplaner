@@ -35,6 +35,10 @@ const magnet=(i,x,z,N,{zelt,fang=.2,raster=.05,voll}={})=>{const nah=N.map(n=>[M
 /* Andocken von Leitungen: Stelle am Rand eines Objekts als Anteil der halben Breite und Länge, damit sie beim Verschieben, Drehen und Ändern der Größe am Rand bleibt.
    rand = nächste Stelle zu (x, z), ecke < 1 hält Abstand zu den Ecken; randpunkt = Lage dieser Stelle im Plan */
 const rand=(o,x,z,ecke=1)=>{const[u,v]=rel(o,x,z),a=o.w/2,b=o.l/2,k=q=>Math.round(Math.max(-ecke,Math.min(ecke,q))*1000)/1000;return Math.abs(u)-a>Math.abs(v)-b?[u<0?-1:1,k(v/b)]:[k(u/a),v<0?-1:1]},randpunkt=(o,a,b)=>absp(o,a*o.w/2,b*o.l/2);
+/* Stelle auf einer Leitung p=[x,z,x,z,…]: Abschnitt k und Anteil f darin, gibt [x, z, Richtung]. Hält 15 cm Abstand zu den Enden der Leitung.
+   naechste = Stelle, die (x, z) am nächsten liegt, mit Abstand d */
+const aufLinie=(p,k,f)=>{const n=p.length/2-1;if(n<1)return null;if(k>=n){k=n-1;f=1}const a=p[k*2],b=p[k*2+1],u=p[k*2+2]-a,v=p[k*2+3]-b,q=Math.min(.5,.15/(Math.hypot(u,v)||1));if(k===0)f=Math.max(f,q);if(k===n-1)f=Math.min(f,1-q);return[n2(a+u*f),n2(b+v*f),Math.atan2(u,v)]};
+const naechste=(p,x,z)=>{let b=null;for(let i=2;i<p.length;i+=2){const u=p[i]-p[i-2],v=p[i+1]-p[i-1],f=Math.max(0,Math.min(1,((x-p[i-2])*u+(z-p[i-1])*v)/(u*u+v*v||1))),d=Math.hypot(x-p[i-2]-f*u,z-p[i-1]-f*v);if(!b||d<b.d)b={k:i/2-1,f:Math.round(f*1000)/1000,d}}return b};
 /* Partyzelt: Seitenwand je 2-m-Feld. wl/wr=false = ganze Seite weg, ws = einzelne fehlende Felder ('l0' … 'r4'), Feld 0 liegt an Tür 2 */
 const felder=i=>Math.max(1,Math.round(i.l/2)),wandAus=(i,s,k)=>i['w'+s]===false||!!i.ws?.includes(s+k);
 const wandSetzen=(i,s,k)=>{const n=felder(i),alle=[...Array(n).keys()],aus=new Set(alle.filter(q=>wandAus(i,s,q)));aus.has(k)?aus.delete(k):aus.add(k);const rest=(i.ws||[]).filter(q=>q[0]!==s);delete i['w'+s];if(aus.size===n)i['w'+s]=false;else rest.push(...[...aus].sort().map(q=>s+q));if(rest.length)i.ws=rest;else delete i.ws};
@@ -48,5 +52,5 @@ const POT={30:{d:.35,h:.32},50:{d:.4,h:.4},70:{d:.45,h:.45},100:{d:.5,h:.5},200:
 const koch=(v,pot=KO[v].pots.at(-1))=>{const k=KO[v],q=POT[pot],b=Math.max(k.b,q?q.d:0);return{v,pot:q?pot:0,w:b,l:b,h:Math.round((k.y+(q?q.h+.08:.03))*100)/100}};
 /* Gespeicherte Angaben prüfen: unbekannter Typ = bisheriger Kocher ohne Typ, unpassender Topf = keiner */
 const kochOk=(v,pot)=>typeof v==='string'&&Object.hasOwn(KO,v)?{v,pot:KO[v].pots.includes(pot)?pot:0}:{};
-globalThis.HELF={rand,randpunkt,auffrischen,KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
+globalThis.HELF={aufLinie,naechste,rand,randpunkt,auffrischen,KO,POT,koch,kochOk,felder,wandAus,wandSetzen,rel,absp,trifft,passe,magnet,VORLAGEN,halb};
 }
